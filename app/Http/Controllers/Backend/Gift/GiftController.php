@@ -46,9 +46,7 @@ class GiftController extends Controller
             'gift_type' => 'required|in:payment_gateway,physical_gift',
             'is_point_cut'  => 'nullable|boolean',
             'max_redeem_limit' => 'nullable|integer|min:0',
-            'image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|dimensions:width=720,height=400',
-        ], [
-            'image.dimensions' => 'The gift image must be exactly 720x400 pixels.',
+            'image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         $data = $request->only([
@@ -68,11 +66,11 @@ class GiftController extends Controller
         // image upload
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $filename = time() . '.' . $image->getClientOriginalExtension();
+            $filename = time() . '.jpg';
             $path = 'gifts/' . $filename;
 
-            $img = Image::make($image->getRealPath())->fit(720, 400);
-            Storage::disk('public')->put($path, (string) $img->encode());
+            $img = $this->fitToGiftCanvas($image->getRealPath());
+            Storage::disk('public')->put($path, (string) $img->encode('jpg', 90));
             $data['image'] = $path;
         }
 
@@ -119,9 +117,7 @@ class GiftController extends Controller
             'gift_type' => 'required|in:payment_gateway,physical_gift',
             'is_point_cut'  => 'nullable|boolean',
             'max_redeem_limit' => 'nullable|integer|min:0',
-            'image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|dimensions:width=720,height=400',
-        ], [
-            'image.dimensions' => 'The gift image must be exactly 720x400 pixels.',
+            'image'         => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
         ]);
 
         $data = $request->only([
@@ -139,11 +135,11 @@ class GiftController extends Controller
 
         if ($request->hasFile('image')) {
             $image = $request->file('image');
-            $filename = time() . '.' . $image->getClientOriginalExtension();
+            $filename = time() . '.jpg';
             $path = 'gifts/' . $filename;
 
-            $img = Image::make($image->getRealPath())->fit(720, 400);
-            Storage::disk('public')->put($path, (string) $img->encode());
+            $img = $this->fitToGiftCanvas($image->getRealPath());
+            Storage::disk('public')->put($path, (string) $img->encode('jpg', 90));
             $data['image'] = $path;
         }
 
@@ -152,6 +148,19 @@ class GiftController extends Controller
         return redirect()
             ->route('admin.gifts.index')
             ->with('success', 'Gift updated successfully');
+    }
+
+    /**
+     * Resize any uploaded image to fit inside a 720x400 white canvas
+     * (keeps the whole product visible, no cropping).
+     */
+    private function fitToGiftCanvas(string $path)
+    {
+        $source = Image::make($path)->resize(720, 400, function ($constraint) {
+            $constraint->aspectRatio();
+        });
+
+        return Image::canvas(720, 400, '#ffffff')->insert($source, 'center');
     }
 
     /**

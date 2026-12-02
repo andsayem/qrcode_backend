@@ -82,7 +82,7 @@
             <div class="form-group">
                 <label>Image</label>
                 <input type="file" name="image" class="form-control @error('image') is-invalid @enderror">
-                <small class="text-info">Required image size: 720x400 pixels.</small>
+                <small class="text-info">Any size is fine — it will be resized to 720x400 automatically.</small>
                 @error('image')
                 <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
                 @enderror

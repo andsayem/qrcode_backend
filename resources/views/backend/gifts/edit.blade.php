@@ -97,7 +97,11 @@
             <!-- Image -->
             <div class="form-group">
                 <label>Image</label>
-                <input type="file" name="image" class="form-control">
+                <input type="file" name="image" accept="image/*" class="form-control @error('image') is-invalid @enderror">
+                <small class="text-info">Any size is fine — it will be resized to 720x400 automatically.</small>
+                @error('image')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+                @enderror
 
                 @if($gift->image)
                 <div class="mt-2">
