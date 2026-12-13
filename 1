@@ -1,0 +1,1970 @@
+<!doctype html>
+<html lang="bn">
+
+<head>
+<title>Super Star</title>
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+<meta name="description" content="SSG">
+<meta name="csrf-token" content="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+
+<link rel="icon" href="http://localhost/backend_assets/assets/images/logo.png" type="image/x-icon">
+<!-- VENDOR CSS -->
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/animate-css/animate.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/font-awesome/css/font-awesome.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap-multiselect/bootstrap-multiselect.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap-datepicker/css/bootstrap-datepicker3.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap-colorpicker/css/bootstrap-colorpicker.css" />
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/multi-select/css/multi-select.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap-tagsinput/bootstrap-tagsinput.css">
+<link rel="stylesheet" href="http://localhost/assets/libs/nouislider/nouislider.min.css" />
+
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/chartist/css/chartist.min.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/chartist-plugin-tooltip/chartist-plugin-tooltip.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/c3/c3.min.css">
+
+<!-- Select2 -->
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/vendor/select2/select2.css" />
+
+<!-- MAIN CSS -->
+<link rel="stylesheet" href="http://localhost/backend_assets/sass/custom.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/css/main.css">
+<link rel="stylesheet" href="http://localhost/backend_assets/assets/css/color_skins.css">
+
+<link rel="stylesheet" href="http://localhost/css/app.css">
+
+
+</head>
+<body class="theme-blue">
+
+    <script src="http://localhost/assets/js/sweetalert2.all.min.js"></script>
+
+
+
+
+
+
+    <!-- Page Loader -->
+<div class="page-loader-wrapper">
+    <div class="loader">
+        <div class="m-t-30"><img src="http://localhost/backend_assets/assets/images/logo.png" width="40" alt=""></div>
+        <p>Please wait...</p>
+    </div>
+</div>
+
+
+    <!-- Overlay For Sidebars -->
+    <div class="overlay" style="display: none;"></div>
+
+    <div id="wrapper">
+
+        <style>
+    .navbar-nav ul.notifications li > a {
+        padding: 9px 0 !important;
+    }
+    .notifications {
+        max-height: 400px; /* Set maximum height */
+        overflow-y: auto; /* Add vertical scroll when content exceeds the height */
+    }
+
+    .notification-item {
+        border: 1px solid #ccc;
+        background-color: #f9f9f9;
+        padding: 10px;
+        margin-bottom: 10px;
+    }
+</style>
+<nav class="navbar navbar-fixed-top">
+    <div class="container-fluid">
+        <div class="navbar-brand text-center">
+            <a href="http://localhost/dashboard">
+                <img src="http://localhost/backend_assets/assets/images/logo.png" alt="SSG Logo" class="img-responsive logo">
+              </a>
+        </div>
+
+        <div class="navbar-right">
+            <ul class="list-unstyled clearfix mb-0">
+                <li>
+                    <div class="navbar-btn btn-toggle-show">
+                        <button type="button" class="btn-toggle-offcanvas"><i class="lnr lnr-menu fa fa-bars"></i></button>
+                    </div>
+                    <a href="javascript:void(0);" class="btn-toggle-fullwidth btn-toggle-hide"><i class="fa fa-bars"></i></a>
+                </li>
+                
+                <li>
+                    <div id="navbar-menu">
+                        <ul class="nav navbar-nav">
+                            <li class="dropdown">
+                                <a href="javascript:void(0);" class="dropdown-toggle icon-menu" data-toggle="dropdown">
+                                    <i class="icon-bell"></i>
+                                    <span class="notification-dot"></span>
+                                </a>
+                                 
+                                
+                                <ul class="dropdown-menu animated bounceIn notifications">
+                                    <li class="header"><strong>You have 0 new Notifications</strong></li>
+                                     
+                                    <li class="footer"><a href="http://localhost/admin/notification" class="more">See all notifications</a></li>
+                                </ul>
+                            </li>
+
+                            <li class="dropdown">
+                                <a href="javascript:void(0);" class="dropdown-toggle icon-menu" data-toggle="dropdown">
+                                    <img class="rounded-circle" src="http://localhost/backend_assets/assets/images/users.png" width="30" alt="">
+                                </a>
+                                <div class="dropdown-menu animated flipInY user-profile">
+                                    <div class="d-flex p-3 align-items-center">
+                                        <div class="drop-left m-r-10">
+                                            <img src="http://localhost/backend_assets/assets/images/users.png" class="rounded" width="50" alt="">
+                                        </div>
+                                        <div class="drop-right">
+                                            <h4>Sysadmin</h4>
+                                            <p class="user-name">qrcadmin@ssgbd.com</p>
+                                        </div>
+                                    </div>
+                                    <div class="m-t-10 p-3 drop-list">
+                                        <ul class="list-unstyled">
+                                            <li><a href="#" data-toggle="modal" data-animation="bounce" data-target=".bs-example-modal-center"><i class="icon-lock"></i>Password Change</a></li>
+                                            <li class="divider"></li>
+                                            <li>
+                                                <a href="http://localhost/logout"
+                                                    onclick="event.preventDefault();
+                                                    document.getElementById('logout-form').submit();">
+                                                    <i class="icon-power"></i>
+                                                    Logout
+                                                </a>
+                                                <form id="logout-form" action="http://localhost/logout" method="POST" class="d-none">
+                                                    <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">                                                </form>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+        <style>
+    .active-submenu {
+        border-left: 5px solid white;
+    }
+</style>
+<div id="leftsidebar" class="sidebar">
+    <div class="sidebar-scroll">
+        <nav id="leftsidebar-nav" class="sidebar-nav">
+            <ul id="main-menu" class="metismenu">
+                <li class="heading">Main</li>
+                <li class=""><a
+                        href="http://localhost/dashboard"><i class="icon-home"></i><span>Dashboard</span></a></li>
+
+                <li class=""><a
+                        href="http://localhost/mgt-dashboard"><i class="icon-rocket"></i><span>Management Dashboard</span></a></li>
+
+                                <li
+                    class="">
+                    <a href="javascript: void(0);" class="has-arrow">
+                        <i class="icon-shield"></i>
+                        <span>User Management</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/users">
+                                <span>Users</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/roles">
+                                <span>Roles</span>
+                            </a>
+                        </li>
+                                            </ul>
+                </li>
+                                                <li class="">
+                    <a href="http://localhost/admin/categories">
+                        <i class="fa fa-delicious" aria-hidden="true"></i>
+                        <span>Category</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/products">
+                        <i class="fa fa-cubes" aria-hidden="true"></i>
+                        <span>Product</span>
+                    </a>
+                </li>
+                                                <li class="">
+                    <a href="http://localhost/admin/vendors">
+                        <i class="fa fa-male" aria-hidden="true"></i>
+                        <span>Vendor</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/channels">
+                        <i class="fa fa-industry" aria-hidden="true"></i>
+                        <span>Channels</span>
+                    </a>
+                </li>
+                
+                                <li class="active">
+                    <a href="http://localhost/admin/requestcodes">
+                        <i class="fa fa-qrcode" aria-hidden="true"></i>
+                        <span>Request Code</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/ssgcodes">
+                        <i class="fa fa-barcode" aria-hidden="true"></i>
+                        <span>SSG Code</span>
+                    </a>
+                </li>
+                <li class="">
+                    <a href="http://localhost/admin/verified-product">
+                        <i class="fa fa-barcode" aria-hidden="true"></i>
+                        <span>Verified product</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/code-print-status-list">
+                        <i class="icon-pencil"></i>
+                        <span>Code Print Status Report</span>
+                    </a>
+                </li>
+                                                <li class="">
+                    <a href="http://localhost/admin/print-stations">
+                        <i class="fa fa-print" aria-hidden="true"></i>
+                        <span>Print Station</span>
+                    </a>
+                </li>
+                                                <li class="">
+                    <a href="javascript: void(0);" class="has-arrow">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                        <span>User Point</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/user_point?country=1&amp;group_by=technicians.division_id"
+                                class="">
+                                <span>Point List</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="http://localhost/admin/user_point_monthly"
+                                class="">
+                                <span>Mnthly Point </span>
+                            </a>
+                        </li>
+
+
+                        
+                    </ul>
+                </li>
+                                                <li
+                    class="">
+                    <a href="javascript: void(0);" class="has-arrow">
+                        <i class="fa fa-download" aria-hidden="true"></i>
+                        <span>Redeem</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/redeem"
+                                class="">
+                                <span>Redeem List</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/pending_redeem"
+                                class="">
+                                <span>Pending Redeem</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="http://localhost/admin/pending_points"
+                                class="">
+                                <span>Pending Points (Old Policy)</span>
+                            </a>
+                                                </ul>
+                </li>
+                                                <li class="">
+                                        <a href="javascript: void(0);" class="has-arrow">
+                        <i class="icon-shield" aria-hidden="true"></i>
+                        <span>Technician</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/technician-user?status=1"
+                                class="">
+                                <span>Approved Technician</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/technician-user?status=0"
+                                class="">
+                                <span>Pending Technician</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/technician-user?status=2"
+                                class="">
+                                <span>Hold Technician</span>
+                            </a>
+                        </li>
+                                            </ul>
+                </li>
+
+                                                <li class="">
+                    <a href="http://localhost/admin/code-print-status-list" class="has-arrow">
+                        <i class="icon-trophy"></i>
+                        <span>Campaign</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/campaigns">
+                                <span>Campaign List</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/campaignCategories">
+                                <span>Campaign Category</span>
+                            </a>
+                        </li>
+                                            </ul>
+                </li>
+                                                <li class="">
+                    <a href="http://localhost/admin/settings">
+                        <i class="fa fa-cubes" aria-hidden="true"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/learnings">
+                        <i class="fa fa-cubes" aria-hidden="true"></i>
+                        <span>Learnings</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="http://localhost/admin/offers">
+                        <i class="fa fa-cubes" aria-hidden="true"></i>
+                        <span>Offers</span>
+                    </a>
+                </li>
+                
+                                <li class="">
+                    <a href="javascript: void(0);" class="has-arrow">
+                        <i class="fa fa-gift" aria-hidden="true"></i>
+                        <span>Gift Management</span>
+                    </a>
+                    <ul>
+                                                <li>
+                            <a href="http://localhost/admin/gift-policies"
+                                class="">
+                                <span>Gift Policies</span>
+                            </a>
+                        </li>
+                                                                        <li>
+                            <a href="http://localhost/admin/gifts"
+                                class="">
+                                <span>Gifts</span>
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a href="http://localhost/admin/gift/transactions"
+                                class="">
+                                <span>Gift Transactions</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                
+                <li class="">
+                    <a href="javascript: void(0);" class="has-arrow">
+                        <i class="fa fa-gift" aria-hidden="true"></i>
+                        <span>Lottery Management</span>
+                    </a>
+                    <ul>
+
+                        <li>
+                            <a href="http://localhost/lottery-gifts"
+                                class="">
+                                <span>Lottery Gifts </span>
+                            </a>
+                        </li>
+
+
+
+                        <li>
+                            <a href="http://localhost/lotteries"
+                                class="">
+                                <span>Lotteries</span>
+                            </a>
+                        </li>
+
+
+                        <li>
+                            <a href="http://localhost/lottery-winners"
+                                class="">
+                                <span>Lottery Winners </span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+
+                                <li class="has-sub ">
+                    <a href="javascript:;">
+                        <i class="fa fa-envelope"></i>
+                        <span>SMS Management</span>
+                    </a>
+                    <ul class="sub-menu">
+                        <li class="">
+                            <a href="http://localhost/admin/sms">Send SMS</a>
+                        </li>
+                        <li class="">
+                            <a href="http://localhost/admin/sms/logs">SMS Logs</a>
+                        </li>
+                    </ul>
+                </li>
+
+                                                <li class="">
+                    <a href="http://localhost/admin/feedback">
+                        <i class="fa fa-cubes" aria-hidden="true"></i>
+                        <span>Feedback</span>
+                    </a>
+                </li>
+                
+                
+
+
+
+                <li>
+                    <a href="#">
+                        <span> </span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</div>
+
+
+
+        <div id="main-content" class="main_wrap_custom position-relative">
+            <div class="container-fluid">
+                
+<!-- start page title -->
+<div class="block-header">
+    <div class="row">
+        <div class="col-lg-5 col-md-8 col-sm-12">
+            <h2>Request Codes</h2>
+        </div>
+        <div class="col-lg-7 col-md-4 col-sm-12 text-right">
+            <ul class="breadcrumb justify-content-end">
+                <li class="breadcrumb-item"><a href="http://localhost/dashboard"><i class="icon-home"></i></a></li>
+                <li class="breadcrumb-item"><a href="http://localhost/dashboard">Dashboard</a></li>
+                <li class="breadcrumb-item active">Request Codes</li>
+            </ul>
+        </div>
+    </div>
+</div>
+<!-- end page title -->
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="header">
+                <h2>Filter</h2>
+            </div>
+            <div class="body pt-0">
+                <form method="GET" action="http://localhost/admin/requestcodes" accept-charset="UTF-8">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label for="product_id" class="mb-2">Product</label>
+                            <select id="product_id" class="form-control select2" name="product_id"><option value="" selected="selected">Select Product</option><option value="57">BYA (FR SKIN COATED) 1X10 RM RED (7W) [1890A15MC1]</option><option value="62">BYA (FR SKIN COATED) 1X14.5 RM RED (7W) [1890A17MC1]</option><option value="67">BYA (FR SKIN COATED) 1X16 RM RED (7W) [1890A18MC1]</option><option value="73">BYA (FR SKIN COATED) 1X4.5 RM RED (7W) [1890A26MC1]</option><option value="52">BYA (FR SKIN COATED) 1X6 RM RED (7W) [1890A14MC1]</option><option value="47">BYA (FR SKIN COATED) 1X7.0 RM RED (7W) [1890A08MC1]</option><option value="72">BYA(FR SKIN COATED) GREEN1X0.75RE(1W) [1890A25EA6]</option><option value="4">BYA(FR SKIN COATED) GREEN1X1.0RE(1W) [1890A01EA6]</option><option value="20">BYA(FR SKIN COATED) GREEN1X1.5RE(1W) [1890A04EA6]</option><option value="31">BYA(FR SKIN COATED) GREEN1X2.5RE(1W) [1890A05EA6]</option><option value="5">BYA(FR SKIN COATED) RED1X1.0RM(3W) [1890A01MB1]</option><option value="10">BYA(FR SKIN COATED) RED1X1.3RM(3W) [1890A02MB1]</option><option value="21">BYA(FR SKIN COATED) RED1X1.5RM(3W) [1890A04MB1]</option><option value="26">BYA(FR SKIN COATED) RED1X1.5RM(7W) [1890A04MC1]</option><option value="15">BYA(FR SKIN COATED) RED1X2.0RM(3W) [1890A03MB1]</option><option value="32">BYA(FR SKIN COATED) RED1X2.5RM(7W) [1890A05MC1]</option><option value="37">BYA(FR SKIN COATED) RED1X3.0RM(7W) [1890A06MC1]</option><option value="42">BYA(FR SKIN COATED) RED1X4.0RM(7W) [1890A07MC1]</option><option value="86">BYFY 2X1.0 Rm GRAY (3W) [1890N29MB5]</option><option value="85">BYFY 2X1.3RM GRAY (3W) [1890N16MB5]</option><option value="82">BYFY 2X2.5 RE (GRAY) 2 CORE [1890N13EA9]</option><option value="115">BYFY 2X2.5 Rm [1890N12MB5]</option><option value="78">BYFY GRAY 2X2.0 RM (3W) [1890N12MB5]</option><option value="3">Cables</option><option value="87">FLEXIBLE (TT) RED &amp; BLACK 2X0.40RM(14W) [1890Q09MP7]</option><option value="88">FLEXIBLE (TT) RED &amp; BLACK 2X0.65RM(23W) [1890Q10MR7]</option><option value="89">FLEXIBLE (TT) RED &amp; BLACK 2X1.2RM(40W) [1890Q11MV7]</option><option value="95">FLEXIBLE 1X14/0.0076 RED [1890S23MP1]</option><option value="105">Flexible Cord White 2x2.0Rm(70W) [1890R31MY7]</option><option value="106">Flexible Cord White 3x0.65Rm(23W) [1890R32MR7]</option><option value="107">Flexible Cord White 3x1.2Rm(40W) [1890R33MV7]</option><option value="108">Flexible Cord White 3x2.0 Rm(70W) [1890R34MY7]</option><option value="109">Flexible Cord White 3x3.0 Rm(110W) [1890R35ML7]</option><option value="112">Flexible Cord White 4x1.2 Rm(40W) [1890R38MV7]</option><option value="111">Flexible Cord White 4x2.0 Rm(70W) [1890R37MY7]</option><option value="110">Flexible Cord White 4x3.0 Rm(110W) [1890R36ML7]</option><option value="92">FLEXIBLE CORD WHITE2X0.40RM(14W) [1890R09MP7]</option><option value="93">FLEXIBLE CORD WHITE2X0.65RM(23W) [1890R10MR7]</option><option value="94">FLEXIBLE CORD WHITE2X1.20RM(40W) [1890R11MV7]</option><option value="113">Flexible-Flat BLACK 2x0.2 Rm(7/0.0076) [1890P24MC2]</option><option value="103">Flexible-Flat White 2x0.2 Rm(7/0.0076) [1890P24MC7]</option><option value="104">Flexible-T/T  2x0.2 Rm(7/0.0076) [1890Q24MC7]</option><option value="90">FLEXIBLE/FLAT WHITE2X0.40RM(14W) [1890P09MP7]</option><option value="91">FLEXIBLE/FLAT WHITE2X0.65RM(23W) [1890P10MR7]</option><option value="1">Gang Switch Socket</option><option value="116">Label S BYA(FR Skin Coated) 1x0.75Rm(3W) [1890A41MB1]</option><option value="101">Legrand</option><option value="98">LEXIBLE 1X7/0.0076 RED [1890S24MC1]</option><option value="114">MCB</option><option value="2">Piano Switch-Socket</option><option value="102">QC Test</option><option value="117">Test ABC [184653583]</option><option value="118">Test ABCD [1423424]</option></select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label for="sap_code" class="mb-2">SAP Code</label>
+                            <input class="form-control" autocomplete="off" placeholder="SAP Code" name="sap_code" type="text" value="">
+                        </div>
+                    </div>
+                                        <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="mb-2">Status</label>
+                            <select class="form-control select2" name="status"><option value="" selected="selected">Select Status</option><option value="1">WaitingForApproval</option><option value="2">Processing</option><option value="3">Success</option><option value="4">Rejected</option></select>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label>&nbsp</label>
+                            <div>
+                                <button type="submit" class="btn btn-success mr-2"><i class="fa fa-search mr-1"></i>Filter</button>
+                                <a type="button" class="btn btn-warning mr-2" href="http://localhost/admin/requestcodes"><i class="fa fa-refresh mr-1"></i> <span>Reset</span></a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!--end /div-->
+                </form>
+            </div>
+            <!--end card-body-->
+        </div>
+        <!--end card-->
+    </div>
+    <!--end col-->
+</div>
+
+<div class="card">
+    <div class="header">
+        <div class="row align-items-center">
+            <div class="col-lg-6">
+                <h2>
+                    Request Code List
+                    <span class="badge badge-info fill"> 356</span>
+                </h2>
+            </div>
+            <div class="col-lg-6 text-right">
+                                <a href="http://localhost/admin/requestcodes/create" class="btn btn-sm px-3 btn-info"><i class="fa fa-plus"></i> <span>Create</span></a>
+                                                <!-- <a href="http://localhost/admin/code_generator" class="btn btn-sm px-3 btn-info"><i class="fa fa-code"></i> <span>Code Generator</span></a> -->
+                <a href="http://localhost/admin/code_generator_v3" class="btn btn-sm px-3 btn-info"><i class="fa fa-code"></i> <span>Code Generator</span></a>
+              
+                <!-- <a href="http://localhost/admin/code_generator_v2" class="btn btn-sm px-3 btn-info"><i class="fa fa-code"></i> <span>Code Generator V2</span></a> -->
+              
+                
+                              </div>
+
+
+        </div>
+    </div>
+    <div class="body pt-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped m-b-0 c_list">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>SAP Code</th>
+                        <th>Code Length</th>
+                        <th>Total No. of Code</th>
+                        <th>Total Complete</th>
+                        <!-- <th>Printed</th> -->
+                        <th>Vendor Name</th>
+                        <th>Vendor Mobile No.</th>
+                        <th>Request By</th>
+                        <th>Status</th>
+                        <th>Comments</th>
+                        <th>File</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                                                            <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X2.0RM(3W) [1890A03MB1]
+                        </td>
+                        <td>1890A03MB1</td>
+                        <td>14</td>
+                        <td>10000</td>
+                        <td>10000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/359" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: R8QPlUaP
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/359" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X4.0RM(7W) [1890A07MC1]
+                        </td>
+                        <td>1890A07MC1</td>
+                        <td>14</td>
+                        <td>2000</td>
+                        <td>2000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/358" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: 1AYADgdy
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/358" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X3.0RM(7W) [1890A06MC1]
+                        </td>
+                        <td>1890A06MC1</td>
+                        <td>14</td>
+                        <td>5000</td>
+                        <td>5000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/357" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: jiJ3sYXV
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/357" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.5RM(7W) [1890A04MC1]
+                        </td>
+                        <td>1890A04MC1</td>
+                        <td>14</td>
+                        <td>10000</td>
+                        <td>10000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/356" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: WcCpPbkX
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/356" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.3RM(3W) [1890A02MB1]
+                        </td>
+                        <td>1890A02MB1</td>
+                        <td>14</td>
+                        <td>30000</td>
+                        <td>30000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/355" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: OfXWwn9h
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/355" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>21-06-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.0RM(3W) [1890A01MB1]
+                        </td>
+                        <td>1890A01MB1</td>
+                        <td>14</td>
+                        <td>25000</td>
+                        <td>25000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-warning" title="Waiting for Print">
+                                Send to SCM
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/354" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: VIuNtJRG
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                                                <a role="button" href="http://localhost/admin/ssg_code_printed/354" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
+                                <i class="fa fa-print"></i>
+                            </a>
+                            
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>09-06-2026</td>
+                        <td>
+                            MCB
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>300000</td>
+                        <td>300000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Tanjirul islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/353" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: XqfW17aV
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>09-06-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>200000</td>
+                        <td>200000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Tanjirul islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/352" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: GqexbJ8Z
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>09-06-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>1000000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Tanjirul islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/351" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: dCjrSAqn
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>06-05-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>1000000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Tanjirul islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/350" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: BDtscPJj
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>06-05-2026</td>
+                        <td>
+                            MCB
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>600000</td>
+                        <td>600000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Tanjirul islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/349" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: Ky2q6siq
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>08-04-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X2.5RM(7W) [1890A05MC1]
+                        </td>
+                        <td>1890A05MC1</td>
+                        <td>14</td>
+                        <td>5000</td>
+                        <td>5000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/348" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: uB6hjxVb
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>08-04-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X2.0RM(3W) [1890A03MB1]
+                        </td>
+                        <td>1890A03MB1</td>
+                        <td>14</td>
+                        <td>20000</td>
+                        <td>20000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/347" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: bgx8vYK0
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>08-04-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.5RM(7W) [1890A04MC1]
+                        </td>
+                        <td>1890A04MC1</td>
+                        <td>14</td>
+                        <td>20000</td>
+                        <td>20000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/346" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: 14axJonj
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>08-04-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.3RM(3W) [1890A02MB1]
+                        </td>
+                        <td>1890A02MB1</td>
+                        <td>14</td>
+                        <td>20000</td>
+                        <td>20000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/345" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: km7dfdaB
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>08-04-2026</td>
+                        <td>
+                            BYA(FR SKIN COATED) RED1X1.0RM(3W) [1890A01MB1]
+                        </td>
+                        <td>1890A01MB1</td>
+                        <td>14</td>
+                        <td>20000</td>
+                        <td>20000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Cable</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/344" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: uilMhmxi
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>07-04-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>1000000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/343" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: EnstBlGl
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>07-04-2026</td>
+                        <td>
+                            MCB
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>400000</td>
+                        <td>400000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/342" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: rvqzU6Js
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>07-03-2026</td>
+                        <td>
+                            MCB
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>400000</td>
+                        <td>400000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/341" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: Cr2MLUBI
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>07-03-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>500000</td>
+                        <td>500000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/340" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: Zadfv9m9
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>07-03-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>1000000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/339" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: r8N0iv3C
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>27-02-2026</td>
+                        <td>
+                            MCB
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>400000</td>
+                        <td>400000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/338" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: YNCWkZmX
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>27-02-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>1000000</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-success"> Success</span>
+
+                            
+                                                                                    <a role="button" class="badge badge badge-success" title="Waiting for Print">
+                                Print Completed
+                            </a>
+                                                        
+
+
+                        </td>
+                        <td></td>
+                        <td>
+                                                        <ul class="list-group">
+                                <li class="list-group-item list-group-item-action py-0">
+                                    
+                                    <a href="http://localhost/admin/download_codes/337" target="_blank" class="btn btn-link">Download</a>
+                                </li>
+                                <li class="list-group-item list-group-item-action py-0">
+                                    Pass: JpLJlsmC
+                                </li>
+                            </ul>
+                                                    </td>
+                        <td>
+                                                        
+                            
+                            
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>27-02-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>0</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-danger"> Rejected</span>
+
+                            
+                            
+
+
+                        </td>
+                        <td>Nazmul vai confirmed it was Created by mistake.</td>
+                        <td>
+                                                    </td>
+                        <td>
+                                                        
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                        <tr>
+                        <td>27-02-2026</td>
+                        <td>
+                            Gang Switch Socket
+                        </td>
+                        <td></td>
+                        <td>14</td>
+                        <td>1000000</td>
+                        <td>0</td>
+
+                        <td></td>
+                        <td></td>
+                        <td>Mr. Mujahidul Islam</td>
+                        <td>
+                            <span class="badge badge badge-danger"> Rejected</span>
+
+                            
+                            
+
+
+                        </td>
+                        <td>Created by mistake.</td>
+                        <td>
+                                                    </td>
+                        <td>
+                                                        
+                                                                                    
+                                                                                </td>
+                    </tr>
+                                                        </tbody>
+            </table>
+
+        </div>
+
+        <div className="float-left">
+    Showing 1
+    to 25
+    of 356 entries
+</div>
+
+    <ul class="pagination mt-2 float-right">
+        <li class="page-item  disabled">
+            <a href="?page=1&amp;" class="page-link"
+               aria-label="First page" data-toggle="tooltip" title="First page">
+                <i class="fa fa-fast-backward" aria-hidden="true"></i>
+            </a>
+        </li>
+        <li class="page-item  disabled">
+            <a class="page-link"
+               href="?page=0&amp;"
+               aria-label="Previous page" data-toggle="tooltip" title="Previous page"><span
+                    aria-hidden="true">&laquo;</span></a>
+        </li>
+
+        
+                                                                <li class="page-item  active"><a
+                            class="page-link">1</a></li>
+                                                                                    <li><a class="page-link"
+                           href="?page=2&amp;">2</a></li>
+                                                                                    <li><a class="page-link"
+                           href="?page=3&amp;">3</a></li>
+                                                                                                                                                                                                                                                                                    
+                    <li class="mx-1"><span>...</span></li>
+        
+        <li class="page-item ">
+            <a class="page-link" href="?page=2&amp;" aria-label="Next page" data-toggle="tooltip" title="Next page"><span aria-hidden="true">&raquo;</span></a>
+        </li>
+        <li class="page-item ">
+            <a href="?page=15&amp;" class="page-link" aria-label="Last page" data-toggle="tooltip" title="Last page">
+                <i class="fa fa-fast-forward" aria-hidden="true"></i>
+            </a>
+        </li>
+    </ul>
+
+<style>
+    .page-item.active .page-link {
+        background-color: #17a2b8;
+    !important;
+    }
+</style>
+    </div>
+</div>
+
+
+
+
+<div class="modal fade" id="approval_modal" tabindex="-1" role="dialog" aria-labelledby="approval_modal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <h4 class="modal-title text-center mx-auto text-white" id="approval_modal">Approval</h4>
+            </div>
+            <form action="http://localhost/admin/requestcodes_approval" method="post" onsubmit="return confirm('Do you really want to proceed?');">
+                <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+                <div class="modal-body">
+                    <input class="form-control id" hidden="hidden" name="id" type="number">
+                    <div class="col-md-12">
+                        <div class="form-group row required">
+                            <label class="col-sm-4 col-form-label control-label">Status</label>
+                            <div class="col-sm-8">
+                                <select id="status" required="true" class="form-control status" name="status"><option value="" selected="selected">Select Status</option><option value="2">Processing</option><option value="4">Rejected</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12" id="comment-section">
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label control-label">Comments</label>
+                            <div class="col-sm-8">
+                                <textarea id="comments" class="form-control comments" rows="4" name="comments" cols="50"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary float-right mr-1" data-dismiss="modal">Cancel</button>
+                    <button data-toggle="modal" type="submit" class="btn btn-primary mr-2 float-right" id="formSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<!-- approval_modal -->
+
+<div class="modal fade" id="print_modal" tabindex="-1" role="dialog" aria-labelledby="print_modal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <h4 class="modal-title text-center mx-auto text-white" id="print_modal">Print Status</h4>
+            </div>
+            <form action="http://localhost/admin/requestcodes_print" method="post" onsubmit="return confirm('Do you really want to proceed?');">
+                <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+                <div class="modal-body">
+                    <input class="form-control id" hidden="hidden" name="id" type="number">
+                    <div class="col-md-12">
+                        <div class="form-group row required">
+                            <label class="col-sm-4 col-form-label control-label">Status</label>
+                            <div class="col-sm-8">
+                                <select id="print_status" required="true" class="form-control status" name="print_status"><option value="" selected="selected">Select One</option><option value="0">Waiting for Print</option><option value="1">Send to SCM</option><option value="2">Print Completed</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12" id="comment-section">
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label control-label">Comments</label>
+                            <div class="col-sm-8">
+                                <textarea id="comments" class="form-control comments" rows="4" name="comments" cols="50"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary float-right mr-1" data-dismiss="modal">Cancel</button>
+                    <button data-toggle="modal" type="submit" class="btn btn-primary mr-2 float-right" id="formSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="vendor_modal" tabindex="-1" role="dialog" aria-labelledby="vendor_modal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <h4 class="modal-title text-center mx-auto text-white" id="approval_modal">Vendor</h4>
+            </div>
+            <form action="http://localhost/admin/requestcodes_vendor" method="post" onsubmit="return confirm('Do you really change to vendor?');">
+                <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+                <div class="modal-body">
+                    <input class="form-control id" hidden="hidden" name="id" type="number">
+                    <div class="col-md-12">
+                        <div class="form-group row required">
+                            <label class="col-sm-4 col-form-label control-label">Vendor</label>
+                            <div class="col-sm-8">
+                                <select id="status" required="true" class="form-control vendor_id" name="status"><option value="" selected="selected">Select vendor</option></select>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary float-right mr-1" data-dismiss="modal">Cancel</button>
+                    <button data-toggle="modal" type="submit" class="btn btn-primary mr-2 float-right" id="formSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<!-- <div class="modal fade" id="vendor_modal" tabindex="-1" role="dialog" aria-labelledby="vendor_modal" aria-hidden="true" >
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-success">
+                <h4 class="modal-title text-center mx-auto text-white" id="vendor_modal">Vendor</h4>
+            </div>
+            <form action="http://localhost/admin/requestcodes_vendor" method="post" >
+                <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+                <div class="modal-body">
+                    <input class="form-control id" name="id" type="number">
+                    <div class="col-md-12">
+                        <div class="form-group row required">
+                            <label class="col-sm-4 col-form-label control-label">Vendor</label>
+                            <div class="col-sm-8"> 
+                                <select id="vendor_id" class="form-control vendor_id" name="vendor_id"><option value="" selected="selected">Select Vendor</option></select>
+                                 
+                            </div>
+                        </div>
+                    </div> 
+
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary float-right mr-1" data-dismiss="modal">Cancel</button>
+                    <button data-toggle="modal" type="submit" class="btn btn-primary mr-2 float-right" id="formSubmit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div> -->
+            </div>
+            <div class="border-top py-2 align-items-center main-footer">
+    <div class="row copyright">
+        <div class="col-lg-6 col-sm-12">
+            <p class="mb-0"> © Copyright <a href="#."> SSG. </a> All Rights Reserved</p>
+        </div>
+        <div class="col-lg-6 col-sm-12 text-right copyright-col-2">
+            <p class="mb-0">  Design & Developed by <a href="#.">  SSL Wireless. </a> </p>
+        </div>
+    </div>
+
+</div>
+        </div>
+
+    </div>
+
+    <div class="modal fade bs-example-modal-center" id="user-password-change" tabindex="-1" role="dialog"
+         aria-labelledby="mySmallModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title mt-0" id="exampleModalLabel">Change Password</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form class="" action="http://localhost/password/reset" method="POST" id="password_update">
+                        <input type="hidden" name="_token" value="V41oZ46jg2qd0VdxDHB4vfMH8VqKcfb4eDJWiDEi">
+                        <div class="form-group">
+                            <label class="mb-2">Old Password</label>
+                            <input type="password" class="form-control" name="old_password" required minlength="8" placeholder="Enter Old Password">
+                        </div>
+                        <div class="form-group">
+                            <label class="mb-2">New Password</label>
+                            <input type="password" name="new_password" id="new_password" required minlength="8"  class="form-control" placeholder="Enter New Password">
+                        </div>
+                        <div class="form-group">
+                            <label class="mb-2">Repeat Password</label>
+                            <input type="password" name="password_confirmation" required class="form-control" placeholder="Repeat New Password">
+                        </div>
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-success waves-effect waves-light mt-2"><i class="ti-check-box mr-2"></i>Update Now</button>
+                        </div>
+                    </form>
+                </div>
+            </div><!-- /.modal-content -->
+        </div><!-- /.modal-dialog -->
+    </div><!-- /.modal -->
+    <!-- Javascript -->
+    <script src="http://localhost/backend_assets/assets/bundles/libscripts.bundle.js"></script>
+    <script src="http://localhost/backend_assets/assets/bundles/vendorscripts.bundle.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/vendor/c3/d3.v5.min.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/c3/c3.min.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/bundles/chartist.bundle.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/bundles/flotscripts.bundle.js"></script> <!-- flot charts Plugin Js -->
+    <script src="http://localhost/backend_assets/assets/vendor/flot-charts/jquery.flot.time.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/flot-charts/jquery.flot.selection.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/bundles/knob.bundle.js"></script> <!-- Jquery Knob-->
+
+    <script src="http://localhost/backend_assets/assets/bundles/mainscripts.bundle.js"></script>
+    <script src="http://localhost/backend_assets/assets/bundles/morrisscripts.bundle.js"></script>
+    <script src="http://localhost/backend_assets/assets/js/pages/charts/flot.js"></script>
+    <script src="http://localhost/backend_assets/assets/js/pages/chart/c3.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/vendor/select2/select2.min.js"></script> <!-- Select2 Js -->
+
+    <script src="http://localhost/backend_assets/assets/js/index.js"></script>
+
+    <script src="http://localhost/backend_assets/assets/vendor/multi-select/js/jquery.multi-select.js"></script> <!-- Multi Select Plugin Js -->
+    <script src="http://localhost/backend_assets/assets/vendor/bootstrap-multiselect/bootstrap-multiselect.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/bootstrap-colorpicker/js/bootstrap-colorpicker.js"></script> <!-- Bootstrap Colorpicker Js -->
+    <script src="http://localhost/backend_assets/assets/vendor/jquery-inputmask/jquery.inputmask.bundle.js"></script> <!-- Input Mask Plugin Js -->
+    <script src="http://localhost/backend_assets/assets/vendor/jquery.maskedinput/jquery.maskedinput.min.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/bootstrap-tagsinput/bootstrap-tagsinput.js"></script> <!-- Bootstrap Tags Input Plugin Js -->
+    <script src="http://localhost/backend_assets/assets/vendor/nouislider/nouislider.js"></script> <!-- noUISlider Plugin Js -->
+    <script src="http://localhost/backend_assets/assets/js/pages/forms/advanced-form-elements.js"></script>
+    <script src="http://localhost/backend_assets/assets/vendor/apexcharts/apexcharts.js"></script> <!-- ApexCharts Plugin Js -->
+
+    <script type="text/javascript">
+    $(function() {
+        $('#approval_modal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+            var id = button.data('id');
+            var status = button.data('status');
+            var modal = $(this);
+            modal.find('.modal-body .id').val(id);
+            //modal.find('.modal-body .status').val(status);
+        });
+    });
+
+    $('#comment-section').hide();
+    $('#status').on('change', function() {
+        if (this.value == 4) {
+            $('#comment-section').show(500);
+            $("#comments").attr("required", true);
+
+        } else {
+            $('#comment-section').hide(500);
+            $("#comments").attr("required", false);
+        }
+    });
+
+
+
+    $(function() {
+        $('#vendor_modal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+            var id = button.data('id');
+            var vendor_id = button.data('vendor_id');
+            var modal = $(this);
+            modal.find('.modal-body .id').val(id);
+            modal.find('.modal-body .vendor_id').val(vendor_id);
+        });
+    });
+
+
+    $(function() {
+        $('#print_modal').on('show.bs.modal', function(event) {
+            var button = $(event.relatedTarget);
+            var id = button.data('id');
+            var print_status = button.data('print_status');
+            var modal = $(this);
+            modal.find('.modal-body .id').val(id);
+            modal.find('.modal-body .print_status').val(print_status);
+        });
+    });
+</script>
+</script>
+
+</body>
+</html>

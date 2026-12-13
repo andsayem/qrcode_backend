@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>SSG Print Station API - প্রিন্টার ভেন্ডরের জন্য গাইড</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: "Nirmala UI", "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1f2933; line-height: 1.6; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #0b3d91; }
+  h2 { font-size: 13.5pt; color: #0b3d91; border-bottom: 2px solid #dbe4f3; padding-bottom: 3px; margin: 22px 0 8px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  .sub { color: #52606d; margin: 0 0 14px; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f4f8; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, "Nirmala UI", monospace; font-size: 9pt; background: #f6f8fb; border: 1px solid #e1e7ef; border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; margin: 4px 0 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.8pt; }
+  th, td { border: 1px solid #d9e0ea; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef3fa; }
+  .box { background: #fff8e6; border: 1px solid #f3d48a; border-radius: 4px; padding: 8px 10px; margin: 8px 0; }
+  .shot { border: 1px solid #ccd5e0; border-radius: 4px; width: 100%; display: block; margin: 6px 0 2px; }
+  .crop { height: 270px; overflow: hidden; border: 1px solid #ccd5e0; border-radius: 4px; margin: 6px 0 2px; }
+  .crop img { width: 100%; display: block; }
+  .cap { color: #52606d; font-size: 9pt; margin: 0 0 12px; }
+  ol.flow li, ul li { margin-bottom: 3px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>SSG Print Station API</h1>
+<p class="sub">প্রিন্টার / ক্যামেরা স্টেশন ভেন্ডরের জন্য ইন্টিগ্রেশন গাইড · ভার্সন 1.0 · ডিসেম্বর 2026</p>
+
+<h2>১. এটা কী</h2>
+<p>SSG প্রতিটা প্রোডাক্টের গায়ে (body) একটা আলাদা QR code প্রিন্ট করে। আপনার প্রিন্ট স্টেশন SSG সার্ভার থেকে code নেবে, প্রিন্ট করবে,
+ক্যামেরা দিয়ে প্রতিটা প্রিন্ট চেক করবে, তারপর সার্ভারকে জানাবে প্রিন্টটা <b>good</b> নাকি <b>bad</b>।
+স্টেশন <b>good</b> জানানোর পরেই শুধু code টা গ্রাহকের জন্য চালু (valid) হয়।</p>
+
+<h2>২. SSG আপনাকে যা দেবে</h2>
+<table>
+  <tr><th>জিনিস</th><th>উদাহরণ</th><th>নোট</th></tr>
+  <tr><td>সার্ভার ঠিকানা</td><td><code>https://qrc.ssgbd.com</code></td><td>নিচের সব API path এর সাথে এটা যোগ হবে।</td></tr>
+  <tr><td>Device ID</td><td><code>LINE1-ST01</code></td><td>প্রতি স্টেশনে একটা। প্রতিটা call এ পাঠাতে হবে।</td></tr>
+  <tr><td>API key</td><td><code>(48 অক্ষর)</code></td><td>গোপন। SSG শুধু একবার দেখতে পায়। স্টেশনের settings এ রাখুন, কখনো log এ লিখবেন না।</td></tr>
+  <tr><td>Allowed IP</td><td>আপনার ফ্যাক্টরির public IP</td><td>SSG শুধু এই IP থেকে আসা call নেয়। <b>Key আর IP দুটোই মিলতে হবে।</b> আপনার স্টেশন কোন IP ব্যবহার করে তা SSG কে জানান।</td></tr>
+  <tr><td>SAP code</td><td><code>1890A41MB1</code></td><td>এই স্টেশন যে প্রোডাক্ট প্রিন্ট করবে। স্টেশনে একাধিক প্রোডাক্ট থাকলেই শুধু লাগবে।</td></tr>
+</table>
+
+<p>SSG তার অ্যাডমিন পেজে স্টেশন এভাবে সেট করে:</p>
+<img class="shot" src="img/station-setup.jpg" alt="Station setup page">
+<p class="cap">স্ক্রিনশট ১: SSG অ্যাডমিন, Print Station সেটআপ (নাম, device ID, প্রোডাক্ট, allowed IP)।</p>
+
+<h2>৩. প্রতিটা request এ যা লাগবে</h2>
+<pre>Authorization: Bearer &lt;API key&gt;
+Accept: application/json
+Content-Type: application/json      (POST এর জন্য)</pre>
+<p>সব উত্তর JSON এ আসে। <code>"ok": true</code> মানে সফল।</p>
+
+<h2>৪. কাজের ধাপ</h2>
+<ol class="flow">
+  <li><b>Code নিন:</b> <code>GET /api/station/serials/next</code> (যেমন একবারে 100টা)।</li>
+  <li><b>প্রিন্ট করুন:</b> প্রতিটা item এর <code>url</code> টা QR code হিসেবে প্রোডাক্টের গায়ে প্রিন্ট করুন।</li>
+  <li><b>চেক করুন:</b> ক্যামেরা দিয়ে দেখুন QR পড়া যাচ্ছে কিনা, আর যে <code>url</code> প্রিন্ট করেছেন তার সাথে মিলছে কিনা।</li>
+  <li><b>জানান:</b> প্রতিটা serial এর জন্য <code>POST /api/station/items/good</code> অথবা <code>POST /api/station/items/bad</code>।</li>
+  <li><b>Bad হলে:</b> <b>একই serial</b> আবার প্রিন্ট করুন, আবার চেক করুন, তারপর good জানান (<code>"reprint": true</code> দিয়ে)।</li>
+  <li>Batch এর code শেষ হলে আবার নতুন code চান।</li>
+</ol>
+<div class="box">
+  <b>জরুরি নিয়ম</b>
+  <ul style="margin:4px 0 0 0">
+    <li>যে code পাবেন সেগুলো আপনার device এর জন্য <b>30 মিনিট</b> রিজার্ভ থাকে। এর মধ্যে প্রতিটার ফলাফল জানান, নাহলে code টা আবার পুলে ফেরত যায় এবং অন্য স্টেশন পেতে পারে।</li>
+    <li>যতগুলো শিগগির প্রিন্ট করবেন শুধু ততগুলোই চান (প্রতি call এ সর্বোচ্চ 1000)।</li>
+    <li>একটা code কখনো দুইটা প্রোডাক্টে প্রিন্ট করবেন না। শুধু bad হলেই আবার প্রিন্ট করবেন।</li>
+    <li>Good চূড়ান্ত। একবার good জানালে সেটা আর bad হয় না।</li>
+  </ul>
+</div>
+
+<h3><code>batch_id</code> আর <code>id</code> কোথা থেকে আসে</h3>
+<table>
+  <tr><th>ফিল্ড</th><th>কে দেয়</th><th>কাজ</th></tr>
+  <tr><td><code>batch_id</code></td><td>সার্ভার</td><td><code>serials/next</code> এর উত্তরে আসে। রেখে দিন, ওই code গুলোর good/bad পাঠানোর সময় এটাই ফেরত পাঠান।</td></tr>
+  <tr><td><code>id</code></td><td>প্রিন্টার নিজে বানায়</td><td>প্রতিটা good/bad report এর জন্য একটা আলাদা নম্বর, যেমন <code>LINE1-ST01-000123</code>। একই report দুইবার গেলে সার্ভার এই <code>id</code> দেখে বোঝে এটা আগেই নেওয়া হয়েছে, তাই দুইবার গোনে না।</td></tr>
+</table>
+
+<h2 class="page-break">৫. API বিস্তারিত</h2>
+
+<h3>৫.১ Code নেওয়া</h3>
+<pre>GET /api/station/serials/next?device_id=LINE1-ST01&amp;sap_code=1890A41MB1&amp;count=100</pre>
+<table>
+  <tr><th>প্যারামিটার</th><th>লাগবে কি</th><th>মানে</th></tr>
+  <tr><td><code>device_id</code></td><td>হ্যাঁ</td><td>আপনার device ID।</td></tr>
+  <tr><td><code>count</code></td><td>না (ডিফল্ট 100)</td><td>কয়টা code, 1 থেকে 1000।</td></tr>
+  <tr><td><code>sap_code</code></td><td>শুধু স্টেশনে একাধিক প্রোডাক্ট থাকলে</td><td>এখন লাইনে যে প্রোডাক্ট চলছে তার SAP code।</td></tr>
+</table>
+<p>উত্তর:</p>
+<pre>{
+  "ok": true,
+  "batch_id": "e816c5d4-96b9-4864-8251-06ad879d8549",
+  "product": "Test ABC [184653583]",
+  "sap_code": "184653583",
+  "count": 2,
+  "serials": ["20261200000017", "20261200000018"],
+  "items": [
+    {"serial": "20261200000017", "code": "AD6XXXXXXXX318", "url": "https://qrc.ssgbd.com/verify/AD6XXXXXXXX318"},
+    {"serial": "20261200000018", "code": "AD5XXXXXXXX471", "url": "https://qrc.ssgbd.com/verify/AD5XXXXXXXX471"}
+  ]
+}</pre>
+<p><code>url</code> টা QR code হিসেবে প্রিন্ট করুন। ফলাফল জানানোর জন্য <code>batch_id</code> আর <code>serial</code> রেখে দিন।</p>
+<p><b>Code না থাকলে</b> (কোনো request নেই বা সব code শেষ): error আসে না, HTTP 200 আসে, শুধু
+<code>"count": 0, "message": "no_more_codes"</code>। তখন কিছু প্রিন্ট করবেন না, কিছুক্ষণ পরে আবার চেষ্টা করুন।</p>
+
+<h3>৫.২ Good জানানো</h3>
+<pre>POST /api/station/items/good
+{
+  "id": "LINE1-ST01-000123",          // আপনার নিজের unique event id (সর্বোচ্চ 64 অক্ষর)
+  "device_id": "LINE1-ST01",
+  "batch_id": "e816c5d4-96b9-4864-8251-06ad879d8549",
+  "serial": "20261200000017",
+  "read_code": "https://qrc.ssgbd.com/verify/AD6XXXXXXXX318",   // ক্যামেরা যা পড়েছে
+  "reprint": false,
+  "time": "2026-12-13T10:00:00+06:00"
+}</pre>
+<p>উত্তর: <code>{"ok": true}</code>। Code টা এখন চালু।</p>
+
+<h3>৫.৩ Bad জানানো</h3>
+<p>Good এর মতোই body, সাথে <code>"reason"</code>: <code>"no_read"</code> (ক্যামেরা পড়তে পারেনি) অথবা <code>"wrong_code"</code> (অন্য code পড়েছে)।</p>
+<pre>POST /api/station/items/bad
+{ "id": "LINE1-ST01-000124", "device_id": "LINE1-ST01", "batch_id": "...", "serial": "20261200000020",
+  "reason": "no_read", "read_code": "", "reprint": false, "time": "2026-12-13T10:00:05+06:00" }</pre>
+<p>উত্তর: <code>{"ok": true}</code>। Code টা বন্ধ থাকে। একই serial আবার প্রিন্ট করে good জানান।</p>
+
+<h3>৫.৪ এক call এ অনেকগুলো ফলাফল (ঐচ্ছিক)</h3>
+<pre>POST /api/station/items/good
+{ "device_id": "LINE1-ST01", "items": [ {...একটা ফলাফল...}, {...একটা ফলাফল...} ] }</pre>
+<p>উত্তর: <code>{"ok": true, "results": [ ... প্রতিটা item এর আলাদা উত্তর ... ]}</code></p>
+
+<h3>৫.৫ আবার পাঠানো নিরাপদ</h3>
+<p>নেট চলে গেলে একই report <b>একই <code>id</code></b> দিয়ে আবার পাঠান।
+সার্ভার কাজটা একবারই করে, আর উত্তর দেয় <code>{"ok": true, "duplicate": true}</code>। প্রতিটা নতুন ঘটনার জন্য নতুন <code>id</code> দিন।</p>
+
+<h2>৬. Error</h2>
+<table>
+  <tr><th>HTTP</th><th>error</th><th>কী করবেন</th></tr>
+  <tr><td>401</td><td><code>missing_key</code>, <code>invalid_key</code></td><td>স্টেশনের settings এ API key ঠিক আছে কিনা দেখুন।</td></tr>
+  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>এমন IP থেকে call এসেছে যা SSG অনুমতি দেয়নি। উত্তরে সার্ভার যে IP দেখেছে সেটা থাকে: সেটা SSG কে পাঠান।</td></tr>
+  <tr><td>403</td><td><code>device_mismatch</code></td><td><code>device_id</code> এই key এর না।</td></tr>
+  <tr><td>422</td><td><code>device_id_required</code>, <code>validation</code></td><td>কোনো ফিল্ড নেই বা ভুল। <code>messages</code> এ লেখা থাকে কোনটা।</td></tr>
+  <tr><td>422</td><td><code>sap_code_required</code></td><td>স্টেশনে একাধিক প্রোডাক্ট আছে: <code>sap_code</code> পাঠান। উত্তরে <code>allowed_sap_codes</code> এর তালিকা থাকে।</td></tr>
+  <tr><td>403</td><td><code>product_not_allowed</code></td><td>এই SAP code আপনার স্টেশনে সেট করা নেই। SSG কে জিজ্ঞেস করুন।</td></tr>
+  <tr><td>404</td><td><code>sap_code_not_found</code></td><td>এই SAP code সিস্টেমে নেই।</td></tr>
+  <tr><td>409</td><td><code>no_product_assigned</code></td><td>SSG এখনো স্টেশনে কোনো প্রোডাক্ট সেট করেনি।</td></tr>
+  <tr><td>404</td><td><code>serial_not_reserved_for_device</code></td><td>এই serial আপনার device কে দেওয়া হয়নি, অথবা এর 30 মিনিট পার হয়ে গেছে। এটা প্রিন্ট করবেন না, নতুন code চান।</td></tr>
+</table>
+
+<h2 class="page-break">৭. টেস্ট রানের স্ক্রিনশট</h2>
+<div class="crop"><img src="img/api-calls.jpg" alt="API calls"></div>
+<p class="cap">স্ক্রিনশট ২: SSG টেস্ট সার্ভারে আসল call: good জানানো, একই id আবার পাঠানো (duplicate), reprint এর পর good, code শেষ, key ছাড়া (401), ভুল device ID (403)।</p>
+
+<img class="shot" src="img/station-list.jpg" alt="Station list">
+<p class="cap">স্ক্রিনশট ৩: SSG অ্যাডমিন, Print Station তালিকা। SSG দেখতে পায় good, bad, reserved এর সংখ্যা আর আপনার শেষ call এর IP।</p>
+
+<img class="shot" src="img/printed-codes.jpg" alt="Printed codes">
+<p class="cap">স্ক্রিনশট ৪: SSG অ্যাডমিন, স্টেশন যে code গুলো প্রিন্ট করেছে ("Printed By" কলাম)।</p>
+
+<h2>৮. curl দিয়ে দ্রুত টেস্ট</h2>
+<pre>curl -H "Authorization: Bearer KEY" -H "Accept: application/json" \
+  "https://qrc.ssgbd.com/api/station/serials/next?device_id=LINE1-ST01&amp;count=5"
+
+curl -X POST -H "Authorization: Bearer KEY" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"id":"t1","device_id":"LINE1-ST01","batch_id":"BATCH","serial":"SERIAL","read_code":"URL","reprint":false}' \
+  https://qrc.ssgbd.com/api/station/items/good</pre>
+
+<h2>৯. Live এ যাওয়ার আগে চেকলিস্ট</h2>
+<ul>
+  <li>স্টেশনের settings এ আছে: সার্ভার ঠিকানা, device ID, API key, আর একাধিক প্রোডাক্ট হলে SAP code।</li>
+  <li>আপনার public IP SSG কে পাঠানো হয়েছে এবং Allowed IP তে যোগ হয়েছে।</li>
+  <li>প্রতিটা প্রিন্ট ক্যামেরা দিয়ে চেক হয় এবং 30 মিনিটের মধ্যে good বা bad জানানো হয়।</li>
+  <li>Bad প্রিন্ট একই serial দিয়ে আবার প্রিন্ট হয়, তারপর <code>"reprint": true</code> দিয়ে good জানানো হয়।</li>
+  <li>ব্যর্থ report একই <code>id</code> দিয়ে আবার পাঠানো হয়।</li>
+  <li>API key কোনো log বা স্ক্রিনশটে লেখা থাকে না।</li>
+</ul>
+<p class="cap">প্রশ্ন থাকলে SSG IT টিমের সাথে যোগাযোগ করুন।</p>
+
+</body>
+</html>

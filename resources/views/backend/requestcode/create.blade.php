@@ -69,7 +69,7 @@
                         <div class="form-group row required">
                             <label class="col-sm-4 col-form-label control-label">Print type</label>
                             <div class="col-sm-8">
-                                {!! Form::select('print_mode', ['0' => 'Sticker (Vendor - CSV & mail)', '1' => 'Body print (Print Station)'], old('print_mode', '0'), ['id' => 'print_mode', 'class' => 'form-control']) !!}
+                                {!! Form::select('print_mode', ['0' => 'Sticker', '1' => 'Body print'], old('print_mode', '0'), ['id' => 'print_mode', 'class' => 'form-control']) !!}
                                 <small class="text-muted" id="print_mode_help"></small>
                                 @include('/includes/validationmessages', ['field_name'=>'print_mode'])
                             </div>

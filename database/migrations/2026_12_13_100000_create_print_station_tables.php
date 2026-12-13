@@ -18,7 +18,6 @@ class CreatePrintStationTables extends Migration
             $table->string('name', 100);
             $table->string('device_id', 64)->unique();
             $table->string('api_key_hash', 64)->unique();   // sha256 of the Bearer key
-            $table->unsignedBigInteger('product_id')->nullable()->index(); // product this station prints now
             $table->tinyInteger('is_active')->default(1);
             $table->timestamp('last_seen_at')->nullable();
             $table->unsignedBigInteger('created_by')->nullable();

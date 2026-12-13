@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SSG Print Station API - Integration Guide for Printer Vendors</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1f2933; line-height: 1.5; }
+  h1 { font-size: 20pt; margin: 0 0 4px; color: #0b3d91; }
+  h2 { font-size: 13.5pt; color: #0b3d91; border-bottom: 2px solid #dbe4f3; padding-bottom: 3px; margin: 22px 0 8px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px; }
+  .sub { color: #52606d; margin: 0 0 14px; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: #f1f4f8; padding: 1px 4px; border-radius: 3px; }
+  pre { font-family: Consolas, monospace; font-size: 9pt; background: #f6f8fb; border: 1px solid #e1e7ef; border-radius: 4px; padding: 8px 10px; white-space: pre-wrap; margin: 4px 0 10px; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 9.8pt; }
+  th, td { border: 1px solid #d9e0ea; padding: 5px 7px; text-align: left; vertical-align: top; }
+  th { background: #eef3fa; }
+  .box { background: #fff8e6; border: 1px solid #f3d48a; border-radius: 4px; padding: 8px 10px; margin: 8px 0; }
+  .shot { border: 1px solid #ccd5e0; border-radius: 4px; width: 100%; display: block; margin: 6px 0 2px; }
+  .crop { height: 270px; overflow: hidden; border: 1px solid #ccd5e0; border-radius: 4px; margin: 6px 0 2px; }
+  .crop img { width: 100%; display: block; }
+  .cap { color: #52606d; font-size: 9pt; margin: 0 0 12px; }
+  ol.flow li, ul li { margin-bottom: 3px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>SSG Print Station API</h1>
+<p class="sub">Integration guide for printer / camera station vendors · Version 1.0 · December 2026</p>
+
+<h2>1. What this is</h2>
+<p>SSG prints a unique QR code on the body of each product. Your print station asks the SSG server for codes, prints them,
+checks each print with its camera, and tells the server whether each one was <b>good</b> or <b>bad</b>.
+A code becomes valid for customers only after your station reports it <b>good</b>.</p>
+
+<h2>2. What SSG gives you</h2>
+<table>
+  <tr><th>Item</th><th>Example</th><th>Notes</th></tr>
+  <tr><td>Server address</td><td><code>https://qrc.ssgbd.com</code></td><td>All API paths below start from here.</td></tr>
+  <tr><td>Device ID</td><td><code>LINE1-ST01</code></td><td>One per station. Send it in every call.</td></tr>
+  <tr><td>API key</td><td><code>(48 characters)</code></td><td>Secret. Shown to SSG only once. Keep it in the station's settings, never in logs.</td></tr>
+  <tr><td>Allowed IP</td><td>your factory's public IP</td><td>SSG allows calls only from this IP. <b>Key and IP must both match.</b> Tell SSG the IP your station uses.</td></tr>
+  <tr><td>SAP code(s)</td><td><code>1890A41MB1</code></td><td>The product(s) this station prints. Needed only if the station prints more than one product.</td></tr>
+</table>
+
+<p>SSG sets the station up on its admin page like this:</p>
+<img class="shot" src="img/station-setup.jpg" alt="Station setup page">
+<p class="cap">Screenshot 1: SSG admin, Print Station setup (name, device ID, products, allowed IP).</p>
+
+<h2>3. Every request</h2>
+<pre>Authorization: Bearer &lt;API key&gt;
+Accept: application/json
+Content-Type: application/json      (for POST)</pre>
+<p>All answers are JSON. <code>"ok": true</code> means success.</p>
+
+<h2>4. The flow</h2>
+<ol class="flow">
+  <li><b>Get codes:</b> <code>GET /api/station/serials/next</code> (for example 100 at a time).</li>
+  <li><b>Print</b> the <code>url</code> of each item as a QR code on the product.</li>
+  <li><b>Check</b> with the camera: does the QR read, and does it match the <code>url</code> you printed?</li>
+  <li><b>Report</b> each serial: <code>POST /api/station/items/good</code> or <code>POST /api/station/items/bad</code>.</li>
+  <li>For a <b>bad</b> one: reprint the <b>same serial</b>, check again, then report good (with <code>"reprint": true</code>).</li>
+  <li>When the batch is used up, ask for the next codes.</li>
+</ol>
+<div class="box">
+  <b>Important rules</b>
+  <ul style="margin:4px 0 0 0">
+    <li>Codes you receive are reserved for your device for <b>30 minutes</b>. Report each one before that, or it goes back to the pool and may be given to another station.</li>
+    <li>Only ask for as many codes as you will print soon (max 1000 per call).</li>
+    <li>Never print a code twice on two products. Reprint only after a bad result.</li>
+    <li>Good is final. A code reported good cannot become bad.</li>
+  </ul>
+</div>
+
+<h2 class="page-break">5. API reference</h2>
+
+<h3>5.1 Get codes</h3>
+<pre>GET /api/station/serials/next?device_id=LINE1-ST01&amp;sap_code=1890A41MB1&amp;count=100</pre>
+<table>
+  <tr><th>Parameter</th><th>Required</th><th>Meaning</th></tr>
+  <tr><td><code>device_id</code></td><td>yes</td><td>Your device ID.</td></tr>
+  <tr><td><code>count</code></td><td>no (default 100)</td><td>How many codes, 1 to 1000.</td></tr>
+  <tr><td><code>sap_code</code></td><td>only if the station has more than one product</td><td>SAP code of the product now on the line.</td></tr>
+</table>
+<p>Answer:</p>
+<pre>{
+  "ok": true,
+  "batch_id": "e816c5d4-96b9-4864-8251-06ad879d8549",
+  "product": "Test ABC [184653583]",
+  "sap_code": "184653583",
+  "count": 2,
+  "serials": ["20261200000017", "20261200000018"],
+  "items": [
+    {"serial": "20261200000017", "code": "AD6XXXXXXXX318", "url": "https://qrc.ssgbd.com/verify/AD6XXXXXXXX318"},
+    {"serial": "20261200000018", "code": "AD5XXXXXXXX471", "url": "https://qrc.ssgbd.com/verify/AD5XXXXXXXX471"}
+  ]
+}</pre>
+<p>Print <code>url</code> as the QR code. Keep <code>batch_id</code> and <code>serial</code> to report the result.
+When no codes are left: <code>"count": 0, "message": "no_more_codes"</code>. Try again later.</p>
+
+<h3>5.2 Report good</h3>
+<pre>POST /api/station/items/good
+{
+  "id": "evt-7f3a2c",                 // your own unique event id (max 64 chars)
+  "device_id": "LINE1-ST01",
+  "batch_id": "e816c5d4-96b9-4864-8251-06ad879d8549",
+  "serial": "20261200000017",
+  "read_code": "https://qrc.ssgbd.com/verify/AD6XXXXXXXX318",   // what the camera read
+  "reprint": false,
+  "time": "2026-12-13T10:00:00+06:00"
+}</pre>
+<p>Answer: <code>{"ok": true}</code>. The code is now live.</p>
+
+<h3>5.3 Report bad</h3>
+<p>Same body as good, plus <code>"reason"</code>: <code>"no_read"</code> (camera could not read it) or <code>"wrong_code"</code> (it read a different code).</p>
+<pre>POST /api/station/items/bad
+{ "id": "evt-7f3a2d", "device_id": "LINE1-ST01", "batch_id": "...", "serial": "20261200000020",
+  "reason": "no_read", "read_code": "", "reprint": false, "time": "2026-12-13T10:00:05+06:00" }</pre>
+<p>Answer: <code>{"ok": true}</code>. The code stays inactive. Reprint the same serial and report good.</p>
+
+<h3>5.4 Many results in one call (optional)</h3>
+<pre>POST /api/station/items/good
+{ "device_id": "LINE1-ST01", "items": [ {...one result...}, {...one result...} ] }</pre>
+<p>Answer: <code>{"ok": true, "results": [ ... one answer per item ... ]}</code></p>
+
+<h3>5.5 Retries are safe</h3>
+<p>If the network fails, send the same report again with the <b>same <code>id</code></b>.
+The server does it only once and answers <code>{"ok": true, "duplicate": true}</code>. Use a new <code>id</code> for each new event.</p>
+
+<h2>6. Errors</h2>
+<table>
+  <tr><th>HTTP</th><th>error</th><th>What to do</th></tr>
+  <tr><td>401</td><td><code>missing_key</code>, <code>invalid_key</code></td><td>Check the API key in the station settings.</td></tr>
+  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>The call came from an IP SSG has not allowed. The answer shows the IP the server saw: send it to SSG.</td></tr>
+  <tr><td>403</td><td><code>device_mismatch</code></td><td><code>device_id</code> does not belong to this key.</td></tr>
+  <tr><td>422</td><td><code>device_id_required</code>, <code>validation</code></td><td>A field is missing or wrong. <code>messages</code> says which.</td></tr>
+  <tr><td>422</td><td><code>sap_code_required</code></td><td>The station has several products: send <code>sap_code</code>. The answer lists <code>allowed_sap_codes</code>.</td></tr>
+  <tr><td>403</td><td><code>product_not_allowed</code></td><td>This SAP code is not set for your station. Ask SSG.</td></tr>
+  <tr><td>404</td><td><code>sap_code_not_found</code></td><td>Unknown SAP code.</td></tr>
+  <tr><td>409</td><td><code>no_product_assigned</code></td><td>SSG has not set a product for the station yet.</td></tr>
+  <tr><td>404</td><td><code>serial_not_reserved_for_device</code></td><td>That serial was not given to your device, or its 30 minutes ran out. Do not print it; ask for new codes.</td></tr>
+</table>
+
+<h2 class="page-break">7. Screenshots from a test run</h2>
+<div class="crop"><img src="img/api-calls.jpg" alt="API calls"></div>
+<p class="cap">Screenshot 2: real calls on the SSG test server: report good, the same id sent again (duplicate), good after reprint, no codes left, no key (401), wrong device ID (403).</p>
+
+<img class="shot" src="img/station-list.jpg" alt="Station list">
+<p class="cap">Screenshot 3: SSG admin, Print Station list. SSG sees good, bad, reserved counts and the IP of your last call.</p>
+
+<img class="shot" src="img/printed-codes.jpg" alt="Printed codes">
+<p class="cap">Screenshot 4: SSG admin, codes printed by the station ("Printed By" column).</p>
+
+<h2>8. Quick test with curl</h2>
+<pre>curl -H "Authorization: Bearer KEY" -H "Accept: application/json" \
+  "https://qrc.ssgbd.com/api/station/serials/next?device_id=LINE1-ST01&amp;count=5"
+
+curl -X POST -H "Authorization: Bearer KEY" -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"id":"t1","device_id":"LINE1-ST01","batch_id":"BATCH","serial":"SERIAL","read_code":"URL","reprint":false}' \
+  https://qrc.ssgbd.com/api/station/items/good</pre>
+
+<h2>9. Checklist before going live</h2>
+<ul>
+  <li>Station settings hold: server address, device ID, API key, and the SAP code(s) if more than one product.</li>
+  <li>Your public IP is sent to SSG and added as Allowed IP.</li>
+  <li>Every print is checked by camera and reported good or bad within 30 minutes.</li>
+  <li>Bad prints are reprinted with the same serial, then reported good with <code>"reprint": true</code>.</li>
+  <li>Failed reports are retried with the same <code>id</code>.</li>
+  <li>The API key is not written in logs or screenshots.</li>
+</ul>
+<p class="cap">Questions: contact the SSG IT team.</p>
+
+</body>
+</html>

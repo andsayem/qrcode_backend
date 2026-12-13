@@ -3,6 +3,7 @@
 namespace App\Services\PrintStation;
 
 use App\Models\PrintStation;
+use App\Models\Product;
 use App\Models\RequestCode;
 use App\Models\SSGCodeDetail;
 use App\Models\StationBatch;
@@ -13,7 +14,7 @@ use Illuminate\Support\Str;
 
 /**
  * Station flow, next to the old flow:
- *  - next : reserve unprinted code_details of the station's product (oldest Body print request first)
+ *  - next : reserve unprinted code_details of one of the station's products (oldest Body print request first)
  *  - good : activate one code, same as "Printing Process" does for a whole request today
  *           (insert into ssg_code_details + code_details.is_print = 1). Good is final.
  *  - bad  : only log; the code stays inactive and stays with this device for a reprint.
@@ -21,19 +22,20 @@ use Illuminate\Support\Str;
 class PrintStationService
 {
     /** @return array [httpStatus, body] */
-    public function next(PrintStation $station, int $count): array
+    public function next(PrintStation $station, int $count, ?string $sapCode = null): array
     {
-        if (!$station->product_id) {
-            return [409, ['ok' => false, 'error' => 'no_product_assigned']];
+        [$product, $error] = $this->pickProduct($station, $sapCode);
+        if ($error) {
+            return $error;
         }
 
         $count = max(1, min($count, (int) config('print_station.max_count', 1000)));
         $expiredBefore = now()->subMinutes((int) config('print_station.reserve_minutes', 30));
 
-        return DB::transaction(function () use ($station, $count, $expiredBefore) {
+        return DB::transaction(function () use ($station, $product, $count, $expiredBefore) {
             // Oldest Body print request of this product first. A request is used up before the next one starts.
             $requestIds = self::stationRequestsQuery()
-                ->where('product_id', $station->product_id)
+                ->where('product_id', $product->id)
                 ->orderBy('id')
                 ->pluck('id');
 
@@ -68,11 +70,11 @@ class PrintStationService
             }
 
             if ($rows->isEmpty()) {
-                $product = $station->product()->first(['id', 'sku', 'product_name']);
                 return [200, [
                     'ok' => true,
                     'batch_id' => null,
-                    'product' => $product ? trim($product->sku . ' (' . $product->product_name . ')') : '',
+                    'product' => trim($product->product_name . ($product->sap_code ? ' [' . $product->sap_code . ']' : '')),
+                    'sap_code' => $product->sap_code,
                     'count' => 0,
                     'serials' => [],
                     'items' => [],
@@ -124,7 +126,8 @@ class PrintStationService
             return [200, [
                 'ok' => true,
                 'batch_id' => $batchId,
-                'product' => $this->productLabel($requestCode),
+                'product' => trim($product->product_name . ($product->sap_code ? ' [' . $product->sap_code . ']' : '')),
+                'sap_code' => $product->sap_code,
                 'count' => $rows->count(),
                 'serials' => $rows->pluck('serial')->map(function ($s) { return (string) $s; })->values(),
                 'items' => $rows->map(function ($r) use ($url) {
@@ -227,12 +230,47 @@ class PrintStationService
     }
 
     /**
+     * Which product to give codes for. Only products set for this station on the admin page are allowed.
+     * One product set: sap_code is optional. Several set: the station must send sap_code.
+     * @return array [product|null, [httpStatus, body]|null]
+     */
+    private function pickProduct(PrintStation $station, ?string $sapCode): array
+    {
+        $allowed = $station->products()->get(['products.id', 'products.sku', 'products.product_name', 'products.sap_code']);
+        if ($allowed->isEmpty()) {
+            return [null, [409, ['ok' => false, 'error' => 'no_product_assigned']]];
+        }
+
+        $sapCode = trim((string) $sapCode);
+        if ($sapCode === '') {
+            if ($allowed->count() > 1) {
+                return [null, [422, ['ok' => false, 'error' => 'sap_code_required', 'allowed_sap_codes' => $allowed->pluck('sap_code')->values()]]];
+            }
+            return [$allowed->first(), null];
+        }
+
+        if (!Product::where('sap_code', $sapCode)->exists()) {
+            return [null, [404, ['ok' => false, 'error' => 'sap_code_not_found']]];
+        }
+        $matches = $allowed->where('sap_code', $sapCode)->values();
+        if ($matches->isEmpty()) {
+            return [null, [403, ['ok' => false, 'error' => 'product_not_allowed', 'allowed_sap_codes' => $allowed->pluck('sap_code')->values()]]];
+        }
+        if ($matches->count() > 1) {
+            return [null, [409, ['ok' => false, 'error' => 'sap_code_not_unique']]];
+        }
+
+        return [$matches->first(), null];
+    }
+
+    /**
      * Requests a station may take codes from: Body print, codes generated,
      * no CSV ever made (so a vendor can't have them too), not PRINT COMPLETED.
      */
     public static function stationRequestsQuery()
     {
         return RequestCode::withoutGlobalScopes()
+            ->whereNull('deleted_at')
             ->where('print_mode', 1)
             ->where('status', 3)
             ->where('is_file_generate', 0)
@@ -264,11 +302,5 @@ class PrintStationService
             'note' => $note,
             'printed_at' => !empty($in['time']) ? \Carbon\Carbon::parse($in['time']) : now(),
         ]);
-    }
-
-    private function productLabel(RequestCode $requestCode): string
-    {
-        $p = $requestCode->product;
-        return $p ? trim($p->sku . ' (' . $p->product_name . ')') : '';
     }
 }

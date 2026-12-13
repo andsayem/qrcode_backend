@@ -122,6 +122,7 @@
                             <th>SKU</th>
                             <th>SAP Code</th>
                             <th>Status</th>
+                            <th>Print type</th>
                             <th>Description</th>
                             <th class="text-right">Point</th>
                             <th>Action</th>
@@ -137,6 +138,13 @@
                                     <td>{{$product->sap_code}}</td>
                                     <td>
                                         @include('includes.status', ['status' => [['key' => 'Active', 'value' => 1, 'class' => 'badge-success'], ['key' => 'Inactive', 'value' => 0, 'class' => 'badge-danger']], 'selected' => $product->status])
+                                    </td>
+                                    <td>
+                                        @if ((int) $product->default_print_mode === 1)
+                                            <span class="badge badge-info">Body print</span>
+                                        @else
+                                            <span class="badge badge-default">Sticker</span>
+                                        @endif
                                     </td>
                                     <td>{{$product->desc}}</td>
                                     <td class="text-right">{{ number_format((float) $product->point_slab, 2) }}</td>

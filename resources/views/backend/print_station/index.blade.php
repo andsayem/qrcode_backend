@@ -48,11 +48,11 @@
                     <tr>
                         <th>Name</th>
                         <th>Device ID</th>
-                        <th>Product</th>
-                        <th>Body print codes left</th>
+                        <th>Products (Body print codes left)</th>
                         <th>Good</th>
                         <th>Bad (waiting reprint)</th>
                         <th>Reserved</th>
+                        <th>Allowed IP</th>
                         <th>Last Seen</th>
                         <th>Status</th>
                         <th>Action</th>
@@ -60,32 +60,42 @@
                 </thead>
                 <tbody>
                     @foreach ($stations as $station)
-                        @php
-                            $p = $progress[$station->id] ?? collect();
-                            $w = $waiting[$station->product_id] ?? null;
-                        @endphp
+                        @php $p = $progress[$station->id] ?? collect(); @endphp
                         <tr>
                             <td>{{ $station->name }}</td>
                             <td><code>{{ $station->device_id }}</code></td>
                             <td>
-                                @if ($station->product)
-                                    {{ $station->product->sku }} ({{ $station->product->product_name }})
-                                @else
+                                @forelse ($station->products as $product)
+                                    @php $w = $waiting[$product->id] ?? null; @endphp
+                                    <div>
+                                        {{ $product->product_name }}@if ($product->sap_code) [{{ $product->sap_code }}]@endif
+                                        @if ($w)
+                                            <small class="text-muted">({{ number_format(max(0, (int) $w->codes_left)) }} left, {{ $w->requests }} request{{ $w->requests > 1 ? 's' : '' }})</small>
+                                        @else
+                                            <small class="text-danger">(0 left)</small>
+                                        @endif
+                                    </div>
+                                @empty
                                     <span class="text-muted">None</span>
-                                @endif
-                            </td>
-                            <td>
-                                @if ($w)
-                                    {{ number_format(max(0, (int) $w->codes_left)) }}
-                                    <small class="text-muted">({{ $w->requests }} request{{ $w->requests > 1 ? 's' : '' }})</small>
-                                @else
-                                    <span class="text-danger">0</span>
-                                @endif
+                                @endforelse
                             </td>
                             <td>{{ number_format((int) ($p['good'] ?? 0)) }}</td>
                             <td>{{ number_format((int) ($p['bad'] ?? 0)) }}</td>
                             <td>{{ number_format((int) ($p['reserved'] ?? 0)) }}</td>
-                            <td>{{ $station->last_seen_at ? $station->last_seen_at->format('d-m-Y h:i A') : '-' }}</td>
+                            <td>
+                                @if ($station->allowed_ips)
+                                    <code>{{ $station->allowed_ips }}</code>
+                                @else
+                                    <span class="text-danger">Not set (blocked)</span>
+                                @endif
+                            </td>
+                            <td>
+                                {{ $station->last_seen_at ? $station->last_seen_at->format('d-m-Y h:i A') : '-' }}
+                                @if ($station->last_ip)
+                                    <br><small>from <code>{{ $station->last_ip }}</code></small>
+                                    @if (!$station->ipAllowed($station->last_ip)) <span class="badge badge-danger">IP not allowed</span> @endif
+                                @endif
+                            </td>
                             <td>
                                 @if ((int) $station->is_active === 1)
                                     <span class="badge badge-success">Active</span>

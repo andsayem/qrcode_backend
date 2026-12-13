@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class PrintStation extends Model
 {
@@ -16,8 +17,23 @@ class PrintStation extends Model
         return hash('sha256', $plainKey);
     }
 
-    public function product()
+    /** "192.168.1.10, 10.0.0.0/24" -> ['192.168.1.10', '10.0.0.0/24'] */
+    public static function parseIps(?string $value): array
     {
-        return $this->belongsTo(Product::class, 'product_id', 'id');
+        return array_values(array_filter(array_map('trim', preg_split('/[\s,]+/', (string) $value))));
+    }
+
+    /** True only when the IP is one of the allowed IPs (or inside an allowed CIDR range). */
+    public function ipAllowed(string $ip): bool
+    {
+        $allowed = self::parseIps($this->allowed_ips);
+
+        return $ip !== '' && !empty($allowed) && IpUtils::checkIp($ip, $allowed);
+    }
+
+    /** Products this station may print (one station: many products; one product: many stations). */
+    public function products()
+    {
+        return $this->belongsToMany(Product::class, 'print_station_products', 'print_station_id', 'product_id')->withTimestamps();
     }
 }

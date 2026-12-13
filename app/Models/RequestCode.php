@@ -8,9 +8,12 @@ use App\Models\Product;
 use App\Scopes\CodeRequestScope;
 use App\Models\CodeDetail;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class RequestCode extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'request_codes';
     protected $guarded = ['id'];
 
@@ -32,6 +35,11 @@ class RequestCode extends Model
     public function updater()
     {
         return $this->belongsTo(User::class, 'updated_by', 'id');
+    }
+
+    public function deleter()
+    {
+        return $this->belongsTo(User::class, 'deleted_by', 'id');
     }
 
     public function approver()

@@ -38,8 +38,8 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
                 <div class="row">
                     <div class="col-md-3">
                         <div class="form-group">
-                            <label for="product_id" class="mb-2">Product SKU</label>
-                            {!! Form::select('product_id', ['' => 'Select Product SKU']+ $parentproducts, request('product_id'), ['id' =>'product_id','class' => 'form-control select2']) !!}
+                            <label for="product_id" class="mb-2">Product</label>
+                            {!! Form::select('product_id', ['' => 'Select Product']+ $parentproducts, request('product_id'), ['id' =>'product_id','class' => 'form-control select2']) !!}
                         </div>
                     </div>
                     <div class="col-md-2">
@@ -115,7 +115,7 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
                 <thead>
                     <tr>
                         <th>Date</th>
-                        <th>Product SKU</th>
+                        <th>Product</th>
                         <th>SAP Code</th>
                         <th>Code Length</th>
                         <th>Total No. of Code</th>
@@ -137,8 +137,8 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
                         <td>{{dateConvertDBtoForm($requestcode->created_at)}}</td>
                         <td>
                             {{
-                                        ($requestcode->product->sku ?? '').
-                                        ' ('.($requestcode->product->product_name ?? '').')'
+                                        ($requestcode->product->product_name ?? '').
+                                        (!empty($requestcode->product->sap_code) ? ' ['.$requestcode->product->sap_code.']' : '')
                                     }}
                         </td>
                         <td>{{ $requestcode->product->sap_code ?? '' }}</td>
@@ -228,12 +228,19 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
                             @endif
 
                             @if($requestcode->print_status == 0 && $requestcode->status === 3)
-                            <a role="button" href="{{ route('requestcodes.code_generator_delete',$requestcode->id) }}" class="btn btn-outline-info btn-sm mr-2" title="Aprrove">Delete
+                            <a role="button" href="{{ route('requestcodes.code_generator_delete',$requestcode->id) }}" class="btn btn-outline-info btn-sm mr-2" title="Deletes the generated codes and sends the request back to Pending" onclick="return confirm('Reset codes? This erases the generated codes of this request.');">Reset codes
                                 <i class="fa fa-trash"></i>
                             </a>
 
                             @endif
                             @endcan
+                            @if (\App\Http\Controllers\Backend\RequestCodeController::isSuperAdmin())
+                            <form action="{{ route('admin.requestcodes.destroy', $requestcode->id) }}" method="post" class="d-inline" data-confirm-title="Delete this request?" data-confirm-text="It is hidden from the list. Nothing is erased: its codes keep working, and IT support can bring it back if needed." data-confirm-button="Yes, delete" data-confirm-danger="1">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger btn-sm mr-2" title="Delete request (Super Admin)"><i class="fa fa-trash-o"></i> Delete request</button>
+                            </form>
+                            @endif
                         </td>
                     </tr>
                     @endforeach
@@ -443,5 +450,28 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
         });
     });
 </script>
+</script>
+<script>
+    // Confirmation popup for Delete / Restore request (Super Admin).
+    $(document).on("submit", "form[data-confirm-title]", function (e) {
+        var form = this;
+        if (form.dataset.confirmed === "1") { return true; }
+        e.preventDefault();
+        Swal.fire({
+            title: form.dataset.confirmTitle,
+            text: form.dataset.confirmText,
+            icon: form.dataset.confirmDanger ? "warning" : "question",
+            showCancelButton: true,
+            confirmButtonText: form.dataset.confirmButton,
+            cancelButtonText: "Cancel",
+            confirmButtonColor: form.dataset.confirmDanger ? "#d33" : "#28a745",
+            focusCancel: true
+        }).then(function (result) {
+            if (result.isConfirmed || result.value) {
+                form.dataset.confirmed = "1";
+                form.submit();
+            }
+        });
+    });
 </script>
 @endpush

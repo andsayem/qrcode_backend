@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Validator;
  * API for "SSG Print & Check Station".
  * Auth: Authorization: Bearer <device key>  (PrintStationAuth middleware)
  *
- * GET  /api/station/serials/next?device_id=..&count=..
+ * GET  /api/station/serials/next?device_id=..&sap_code=..&count=..
+ *      sap_code = product now on the line; must be one of the station's products. Optional when the station has only one.
+ * Auth also needs the caller IP to be one of the station allowed IPs.
  * POST /api/station/items/good   {id, device_id, batch_id, serial, read_code, reprint, time}
  * POST /api/station/items/bad    {id, device_id, batch_id, serial, result, reason, read_code, reprint, time}
  * POST bodies may also be {"device_id":..,"items":[{...},{...}]} to send many at once.
@@ -27,12 +29,12 @@ class PrintStationApiController extends Controller
 
     public function next(Request $request)
     {
-        $v = Validator::make($request->all(), ['count' => 'nullable|integer|min:1']);
+        $v = Validator::make($request->all(), ['count' => 'nullable|integer|min:1', 'sap_code' => 'nullable|string|max:255']);
         if ($v->fails()) {
             return response()->json(['ok' => false, 'error' => 'validation', 'messages' => $v->errors()], 422);
         }
 
-        [$status, $body] = $this->service->next($this->station($request), (int) $request->input('count', 100));
+        [$status, $body] = $this->service->next($this->station($request), (int) $request->input('count', 100), $request->input('sap_code'));
 
         return response()->json($body, $status);
     }

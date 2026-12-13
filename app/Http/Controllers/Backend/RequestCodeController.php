@@ -34,9 +34,9 @@ class RequestCodeController extends Controller
 
         $requestcodes = $this->requestcodeFilterProcess(new Request($request->all()));
         $data['requestcodes'] = $requestcodes->orderBy('id', 'desc')->paginate(25);
-        $data['parentproducts'] = Product::select(DB::raw('concat(sku, if(sap_code is null or sap_code = "", "", concat(" [", sap_code, "]")), " (", product_name, ")") as sku'), 'id')
+        $data['parentproducts'] = Product::select(DB::raw('concat(product_name, if(sap_code is null or sap_code = "", "", concat(" [", sap_code, "]"))) as sku'), 'id')
             ->where('status', StatusEnum::Active)
-            ->orderBy('sku', 'asc')
+            ->orderBy('product_name', 'asc')
             ->pluck('sku', 'id')
             ->toArray();
 
@@ -51,9 +51,9 @@ class RequestCodeController extends Controller
             abort(403);
         }
 
-        $data['parentproducts'] = Product::select(DB::raw('concat(sku, if(sap_code is null or sap_code = "", "", concat(" [", sap_code, "]")), " (", product_name, ")") as sku'), 'id')
+        $data['parentproducts'] = Product::select(DB::raw('concat(product_name, if(sap_code is null or sap_code = "", "", concat(" [", sap_code, "]"))) as sku'), 'id')
             ->where('status', 1)
-            ->orderBy('sku', 'asc')
+            ->orderBy("product_name", "asc")
             ->pluck('sku', 'id')
             ->toArray();
         $data['parentvendors'] = Vendor::orderBy('vendor_name', 'asc')->pluck('vendor_name', 'id')->toArray();
@@ -692,6 +692,11 @@ class RequestCodeController extends Controller
     }
     public function file_generator($id)
     {
+        // Body print (Station) requests never get a CSV or mail; nothing to do, and no error for the user.
+        if ((int) RequestCode::withoutGlobalScopes()->where('id', $id)->value('print_mode') === 1) {
+            return null;
+        }
+
         try {
             ini_set('max_execution_time', config('app.memory_limit'));
             ini_set('memory_limit', config('app.max_report_execution_time'));
@@ -699,7 +704,6 @@ class RequestCodeController extends Controller
             $requestCode = RequestCode::where('status', 3)
                 ->where('id', $id)
                 ->where('is_file_generate', 0)
-                ->where('print_mode', 0) // Body print (Station) requests never get a CSV or mail
                 ->orderBy('id', 'desc')->first();
             if (!$requestCode) {
                 return back()->withInput()->with('fail', ['Something went wrong. Please try again later.']);
@@ -835,6 +839,27 @@ class RequestCodeController extends Controller
         $requestcode->save();
     }
 
+
+    public static function isSuperAdmin(): bool
+    {
+        return auth()->check() && auth()->user()->hasRole('Super Admin');
+    }
+
+    /**
+     * Soft delete: hides the request from the list. Its codes keep verifying.
+     */
+    public function destroy($id)
+    {
+        if (!self::isSuperAdmin()) {
+            abort(403);
+        }
+        $requestCode = RequestCode::findOrFail($id);
+        $requestCode->deleted_by = auth()->id();
+        $requestCode->save();
+        $requestCode->delete();
+
+        return redirect()->back()->with('success', ['Request deleted. Its codes keep working.']);
+    }
 
     private function requestcodeFilterProcess(Request $request)
     {

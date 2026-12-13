@@ -107,7 +107,7 @@ class CodeGenCSVZipLockProcess implements ShouldQueue
             File::move(public_path($zipname), $filePath);
 
             // Db update
-            $RequestCode = RequestCode::find($setting_id);
+            $RequestCode = RequestCode::withTrashed()->find($setting_id);
             $RequestCode->file_path = $filePath_without_baseurl;
             $RequestCode->file_password = $password;
             $RequestCode->save();
