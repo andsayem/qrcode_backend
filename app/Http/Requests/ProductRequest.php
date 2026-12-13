@@ -21,6 +21,7 @@ class ProductRequest extends FormRequest
             'channel_id' => 'required|numeric',
             'status' => 'required|numeric',
             'sap_code' => 'required|string|max:255',
+            'default_print_mode' => 'nullable|in:0,1',
         ];
     }
 

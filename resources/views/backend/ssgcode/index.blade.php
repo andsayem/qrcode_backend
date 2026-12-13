@@ -81,6 +81,15 @@ $scs_keys_values =  App\Utilities\Enum\SSGCodeStatusEnum::getKeysValues();
                         </div>
                     </div>
 
+                    @if (!empty($stationOptions))
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="mb-2">Printed by Station</label>
+                            {!! Form::select('print_station_id', ['' => 'All'] + $stationOptions, request('print_station_id'), ['class' => 'form-control select2']) !!}
+                        </div>
+                    </div>
+                    @endif
+
                     <div class="col-md-2">
                         <div class="form-group">
                             <label>&nbsp</label>
@@ -124,6 +133,7 @@ $scs_keys_values =  App\Utilities\Enum\SSGCodeStatusEnum::getKeysValues();
                         <th>Status</th>
                         <th>Total Used</th>
                         <th>Uploaded By</th>
+                        <th>Printed By</th>
                         <th>Uploaded IP</th>
                         <th>Mobile</th>
                         <th>Address</th>
@@ -163,6 +173,8 @@ $scs_keys_values =  App\Utilities\Enum\SSGCodeStatusEnum::getKeysValues();
 
                         <td>{{ $ssgcode->uploader->name ?? '' }}</td>
 
+                        <td>{{ $printedBy[(string) $ssgcode->serial] ?? '' }}</td>
+
                         <td>{{ $ssgcode->uploaded_ip }}</td>
 
                         <td>{{ $ssgcode->mobile }}</td>
@@ -175,7 +187,7 @@ $scs_keys_values =  App\Utilities\Enum\SSGCodeStatusEnum::getKeysValues();
                     </tr>
                     @empty
                     <tr>
-                        <td colspan="12" class="text-center text-danger">
+                        <td colspan="13" class="text-center text-danger">
                             No Data Found
                         </td>
                     </tr>

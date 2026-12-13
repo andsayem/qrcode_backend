@@ -48,7 +48,7 @@ class FileGenerateCommand extends Command
             ini_set('max_execution_time', config('app.memory_limit'));
             ini_set('memory_limit', config('app.max_report_execution_time'));
 
-            $requestCode = RequestCode::where('status', 3)->where('is_file_generate', 0)->orderBy('id', 'desc')->first();
+            $requestCode = RequestCode::where('status', 3)->where('is_file_generate', 0)->where('print_mode', 0)->orderBy('id', 'desc')->first();
             if (!$requestCode) {
 
                 report('No request found');

@@ -11,6 +11,7 @@ use App\Models\CodeDetail;
 use App\Models\CodeVerifyLog;
 use App\Models\RequestCode;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Log;
@@ -54,10 +55,28 @@ class SSGCodeController extends Controller
             ->pluck('label', 'id')
             ->toArray();
 
+        // "Printed By": which Print Station printed (and checked) each code. Empty for sticker (vendor) codes.
+        $printedBy = [];
+        $stationOptions = [];
+        if (Schema::hasTable('station_code_items')) {
+            $serials = $ssgcodes->pluck('serial')->filter()->map(function ($s) { return (string) $s; })->values();
+            if ($serials->isNotEmpty()) {
+                $printedBy = DB::table('station_code_items as s')
+                    ->join('print_stations as p', 'p.id', '=', 's.print_station_id')
+                    ->whereIn('s.serial', $serials)
+                    ->where('s.status', 'good')
+                    ->pluck('p.name', 's.serial')
+                    ->toArray();
+            }
+            $stationOptions = DB::table('print_stations')->orderBy('name')->pluck('name', 'id')->toArray();
+        }
+
         return view('backend.ssgcode.index', [
             'ssgcodes' => $ssgcodes,
             'products' => $products,
             'uniqueCounts' => $uniqueCounts,
+            'printedBy' => $printedBy,
+            'stationOptions' => $stationOptions,
         ]);
     }
 
@@ -106,6 +125,15 @@ class SSGCodeController extends Controller
 
         if ($request->filled('mobile')) {
             $query->where('mobile', $request->mobile);
+        }
+
+        if ($request->filled('print_station_id')) {
+            $query->whereIn('serial', function ($q) use ($request) {
+                $q->select('serial')
+                    ->from('station_code_items')
+                    ->where('print_station_id', $request->print_station_id)
+                    ->where('status', 'good');
+            });
         }
 
         if ($request->filled('status')) {
@@ -291,6 +319,11 @@ class SSGCodeController extends Controller
         if (!$requestcoderesult) {
             //report('no code available for process'); 
             return back()->withInput()->with('fail', ['Request not found']);
+        }
+
+        // Print Station requests are activated one by one by the station, never all at once here.
+        if ((int) ($requestcoderesult->print_mode ?? 0) === 1) {
+            return back()->withInput()->with('fail', ['This request is printed by Print Station. Codes become active when the station reports them good.']);
         }
 
         $dataResult = CodeDetail::select(

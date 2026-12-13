@@ -16,7 +16,8 @@ class RequestCodeStoreRequest extends FormRequest
         return [
             'product_id' => 'required|numeric',
             'code_length' => 'required|numeric',
-            'total_no_of_code' => 'required|numeric|max:5000000', 
+            'total_no_of_code' => 'required|numeric|max:5000000',
+            'print_mode' => 'required|in:0,1', // 0 = Sticker (Vendor), 1 = Body print (Station)
         ];
     }
 

@@ -127,3 +127,13 @@ Route::prefix('lotteries')->group(function () {
     // GET /api/lotteries/upcoming - Lotteries not drawn yet (draw date, eligible count, gifts)
     Route::get('upcoming', [LotteryApiController::class, 'upcoming']);
 });
+
+// SSG Print & Check Station API (Bearer device key)
+// /api/station/serials/next, /api/station/items/good, /api/station/items/bad
+Route::prefix('station')
+    ->middleware([\App\Http\Middleware\PrintStationAuth::class, 'throttle:3000,1'])
+    ->group(function () {
+        Route::get('serials/next', [\App\Http\Controllers\Api\PrintStationApiController::class, 'next'])->withoutMiddleware('throttle:api');
+        Route::post('items/good', [\App\Http\Controllers\Api\PrintStationApiController::class, 'good'])->withoutMiddleware('throttle:api');
+        Route::post('items/bad', [\App\Http\Controllers\Api\PrintStationApiController::class, 'bad'])->withoutMiddleware('throttle:api');
+    });

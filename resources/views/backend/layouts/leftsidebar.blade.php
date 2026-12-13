@@ -123,6 +123,14 @@ $allPermissionNames = $allPermissions->pluck('name')->toArray();
                     </a>
                 </li>
                 @endif
+                @if (count(array_intersect(['request-code-edit'], $allPermissionNames)) > 0)
+                <li class="{{ in_array(Route::currentRouteName(), ['admin.print-stations.index', 'admin.print-stations.create', 'admin.print-stations.edit', 'admin.print-stations.logs']) ? 'active' : '' }}">
+                    <a href="{{ route('admin.print-stations.index') }}">
+                        <i class="fa fa-print" aria-hidden="true"></i>
+                        <span>Print Station</span>
+                    </a>
+                </li>
+                @endif
                 @if (count(array_intersect(['redeem-list', 'pending-redeem'], $allPermissionNames)) > 0)
                 <li class="{{ in_array(Route::currentRouteName(), ['admin.user_point.user_point']) ? 'active' : '' }}">
                     <a href="javascript: void(0);" class="has-arrow">

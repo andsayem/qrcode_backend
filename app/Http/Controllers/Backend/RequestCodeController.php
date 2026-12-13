@@ -57,6 +57,8 @@ class RequestCodeController extends Controller
             ->pluck('sku', 'id')
             ->toArray();
         $data['parentvendors'] = Vendor::orderBy('vendor_name', 'asc')->pluck('vendor_name', 'id')->toArray();
+        // Each product's usual print type, to pre-select "Print type" on the form.
+        $data['productPrintModes'] = Product::where('status', 1)->pluck('default_print_mode', 'id')->toArray();
 
         return view('backend.requestcode.create')->with($data);
     }
@@ -697,6 +699,7 @@ class RequestCodeController extends Controller
             $requestCode = RequestCode::where('status', 3)
                 ->where('id', $id)
                 ->where('is_file_generate', 0)
+                ->where('print_mode', 0) // Body print (Station) requests never get a CSV or mail
                 ->orderBy('id', 'desc')->first();
             if (!$requestCode) {
                 return back()->withInput()->with('fail', ['Something went wrong. Please try again later.']);

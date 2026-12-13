@@ -169,6 +169,11 @@ Route::group(['middleware' => 'auth', 'prefix' => 'admin'], function () {
 
     Route::get('/code-print-status-list', [\App\Http\Controllers\Backend\CodePrintStatusReportController::class, 'index'])->name('admin.code-print-status-list.index');
     Route::get('/code-print-status-list/download', [\App\Http\Controllers\Backend\CodePrintStatusReportController::class, 'downloadCSV'])->name('admin.code-print-status-list.download');
+
+    // SSG Print & Check Station (admin)
+    Route::get('/print-stations/logs', [\App\Http\Controllers\Backend\PrintStationController::class, 'logs'])->name('admin.print-stations.logs');
+    Route::post('/print-stations/{id}/regenerate-key', [\App\Http\Controllers\Backend\PrintStationController::class, 'regenerateKey'])->name('admin.print-stations.regenerate-key');
+    Route::resource('print-stations', \App\Http\Controllers\Backend\PrintStationController::class, ['names' => 'admin.print-stations'])->except(['show', 'destroy']);
     Route::get('report_download', [ReportController::class, 'report_download'])->name('report_download');
     Route::get('report_download_generate', [ReportController::class, 'report_download_generate'])->name('report_download_generate');
     Route::get('report_download_lock', [ReportController::class, 'report_download_lock'])->name('report_download_lock');

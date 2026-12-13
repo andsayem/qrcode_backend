@@ -65,6 +65,17 @@
                             </div>
                         </div>
                     </div>
+                    <div class="col-md-6">
+                        <div class="form-group row required">
+                            <label class="col-sm-4 col-form-label control-label">Print type</label>
+                            <div class="col-sm-8">
+                                {!! Form::select('print_mode', ['0' => 'Sticker (Vendor - CSV & mail)', '1' => 'Body print (Print Station)'], old('print_mode', '0'), ['id' => 'print_mode', 'class' => 'form-control']) !!}
+                                <small class="text-muted" id="print_mode_help"></small>
+                                @include('/includes/validationmessages', ['field_name'=>'print_mode'])
+                            </div>
+                        </div>
+                    </div>
+
                     @if(auth()->user()->getRoleNames()[0] === 'Super Admin')
                     <div class="col-md-6">
                         <div class="form-group row required">
@@ -98,3 +109,26 @@
 
 
 @endsection
+
+@push('custom_scripts')
+<script>
+    (function ($) {
+        var productPrintModes = @json($productPrintModes ?? []);
+        var help = {
+            '0': 'Codes go to the vendor as a CSV file by mail, like before.',
+            '1': 'No CSV and no mail. The Print Station prints the codes on the product body; each code becomes active when the station reports it good.'
+        };
+        function showHelp() { $('#print_mode_help').text(help[$('#print_mode').val()] || ''); }
+        // Pre-select the product's usual print type; the user can still change it.
+        $('#product_id').on('change', function () {
+            var mode = productPrintModes[$(this).val()];
+            if (mode !== undefined && mode !== null) {
+                $('#print_mode').val(String(mode));
+            }
+            showHelp();
+        });
+        $('#print_mode').on('change', showHelp);
+        showHelp();
+    })(jQuery);
+</script>
+@endpush

@@ -152,9 +152,16 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
                         <td>
                             <span class="badge {{ requestCodeStatusBdage($requestcode->status) }}">{{ camelCaseToWords(\App\Utilities\Enum\RequestCodeStatusEnum::getKey($requestcode->status)) }}</span>
 
+                            @if ((int) $requestcode->print_mode === 1)
+                            <span class="badge badge-info" title="Printed on the product body by the Print Station">Body print</span>
+                            @endif
 
                             @if ($requestcode->status === 3)
-                            @if ($requestcode->print_status == 0)
+                            @if ((int) $requestcode->print_mode === 1 && $requestcode->print_status != 2)
+                            <a role="button" class="badge badge badge-warning" title="Printed by station / total">
+                                Station: {{ number_format((int) $requestcode->station_printed) }} / {{ number_format((int) $requestcode->total_complete) }}
+                            </a>
+                            @elseif ($requestcode->print_status == 0)
                             <a role="button" class="badge badge badge-warning" title="Waiting for Print">
                                 Waiting for Print
                             </a>
@@ -214,7 +221,7 @@ $cg_keys_values =  App\Utilities\Enum\RequestCodeStatusEnum::getKeysValues();
 
                             @endif
                             @can('product-edit')
-                            @if($requestcode->print_status == 1)
+                            @if($requestcode->print_status == 1 && (int) $requestcode->print_mode !== 1)
                             <a role="button" href="{{ route('admin.ssgcodes.printed',$requestcode->id) }}" class="btn btn-outline-info btn-sm mr-2" title="Aprrove"> Printing Process
                                 <i class="fa fa-print"></i>
                             </a>

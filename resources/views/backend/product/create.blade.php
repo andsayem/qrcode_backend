@@ -108,6 +108,17 @@
                     </div>
 
                     <div class="col-md-6">
+                        <div class="form-group row">
+                            <label class="col-sm-4 col-form-label control-label">Usual print type</label>
+                            <div class="col-sm-8">
+                                {!! Form::select('default_print_mode', ['0' => 'Sticker (Vendor)', '1' => 'Body print (Print Station)'], '0', ['class' => 'form-control']) !!}
+                                <small class="text-muted">Pre-selected when a new code request is made for this product.</small>
+                                @include('/includes/validationmessages', ['field_name'=>'default_print_mode'])
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
                         <div class="form-group row ">
                             <label class="col-sm-4 col-form-label control-label">Description</label>
                             <div class="col-sm-8">
