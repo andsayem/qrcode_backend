@@ -1,0 +1,181 @@
+{
+  "_type": "export",
+  "__export_format": 4,
+  "__export_date": "2026-12-15T11:00:00.000Z",
+  "__export_source": "insomnia.desktop.app:v2023.5.8",
+  "resources": [
+    {
+      "_id": "wrk_ssg_print_station",
+      "_type": "workspace",
+      "parentId": null,
+      "name": "SSG Print Station API",
+      "description": "Test the Print Station API: 1) Get codes, 2) Good, 3) Bad, 4) Reprint good, 5) Error tests. Set the environment first (key, device_id).",
+      "scope": "collection"
+    },
+    {
+      "_id": "env_ssg_base",
+      "_type": "environment",
+      "parentId": "wrk_ssg_print_station",
+      "name": "Base Environment",
+      "data": {}
+    },
+    {
+      "_id": "env_ssg_dev",
+      "_type": "environment",
+      "parentId": "env_ssg_base",
+      "name": "Dev (local)",
+      "data": {
+        "base_url": "http://127.0.0.1:8000",
+        "key": "PASTE_STATION_KEY_HERE",
+        "device_id": "API-TEST-01",
+        "sap_code": "184653583",
+        "batch_id": "PASTE_batch_id_FROM_1",
+        "serial": "PASTE_serial_FROM_1",
+        "url": "PASTE_url_FROM_1"
+      }
+    },
+    {
+      "_id": "env_ssg_live",
+      "_type": "environment",
+      "parentId": "env_ssg_base",
+      "name": "Live",
+      "data": {
+        "base_url": "https://qrc.ssgbd.com",
+        "key": "PASTE_STATION_KEY_HERE",
+        "device_id": "PASTE_DEVICE_ID",
+        "sap_code": "",
+        "batch_id": "PASTE_batch_id_FROM_1",
+        "serial": "PASTE_serial_FROM_1",
+        "url": "PASTE_url_FROM_1"
+      }
+    },
+    {
+      "_id": "req_1_next",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "1. Get codes (serials/next)",
+      "metaSortKey": 1,
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/station/serials/next",
+      "parameters": [
+        { "name": "device_id", "value": "{{ _.device_id }}" },
+        { "name": "count", "value": "2" },
+        { "name": "sap_code", "value": "{{ _.sap_code }}", "disabled": true }
+      ],
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {},
+      "description": "Copy batch_id, one serial and its url from the answer into the environment, then run 2 or 3. Turn on sap_code only if the station has more than one product."
+    },
+    {
+      "_id": "req_2_good",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "2. Report good",
+      "metaSortKey": 2,
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/station/items/good",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": \"{% uuid 'v4' %}\",\n  \"device_id\": \"{{ _.device_id }}\",\n  \"batch_id\": \"{{ _.batch_id }}\",\n  \"serial\": \"{{ _.serial }}\",\n  \"read_code\": \"{{ _.url }}\",\n  \"reprint\": false,\n  \"time\": \"{% now 'iso-8601', '' %}\"\n}"
+      },
+      "description": "Answer {\"ok\":true}: the code is now live."
+    },
+    {
+      "_id": "req_3_bad",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "3. Report bad",
+      "metaSortKey": 3,
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/station/items/bad",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": \"{% uuid 'v4' %}\",\n  \"device_id\": \"{{ _.device_id }}\",\n  \"batch_id\": \"{{ _.batch_id }}\",\n  \"serial\": \"{{ _.serial }}\",\n  \"reason\": \"no_read\",\n  \"read_code\": \"\",\n  \"reprint\": false,\n  \"time\": \"{% now 'iso-8601', '' %}\"\n}"
+      },
+      "description": "reason: no_read or wrong_code. The code stays inactive; reprint and send 4."
+    },
+    {
+      "_id": "req_4_reprint",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "4. Reprint -> good",
+      "metaSortKey": 4,
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/station/items/good",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": \"{% uuid 'v4' %}\",\n  \"device_id\": \"{{ _.device_id }}\",\n  \"batch_id\": \"{{ _.batch_id }}\",\n  \"serial\": \"{{ _.serial }}\",\n  \"read_code\": \"{{ _.url }}\",\n  \"reprint\": true,\n  \"time\": \"{% now 'iso-8601', '' %}\"\n}"
+      }
+    },
+    {
+      "_id": "req_5_duplicate",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "5. Same id twice (duplicate test)",
+      "metaSortKey": 5,
+      "method": "POST",
+      "url": "{{ _.base_url }}/api/station/items/good",
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" },
+        { "name": "Content-Type", "value": "application/json" }
+      ],
+      "body": {
+        "mimeType": "application/json",
+        "text": "{\n  \"id\": \"insomnia-fixed-id-1\",\n  \"device_id\": \"{{ _.device_id }}\",\n  \"batch_id\": \"{{ _.batch_id }}\",\n  \"serial\": \"{{ _.serial }}\",\n  \"read_code\": \"{{ _.url }}\",\n  \"reprint\": false\n}"
+      },
+      "description": "Send twice: the second answer has \"duplicate\": true."
+    },
+    {
+      "_id": "req_6_nokey",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "6. Error: no key (401)",
+      "metaSortKey": 6,
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/station/serials/next",
+      "parameters": [
+        { "name": "device_id", "value": "{{ _.device_id }}" },
+        { "name": "count", "value": "1" }
+      ],
+      "headers": [ { "name": "Accept", "value": "application/json" } ],
+      "body": {}
+    },
+    {
+      "_id": "req_7_wrongdevice",
+      "_type": "request",
+      "parentId": "wrk_ssg_print_station",
+      "name": "7. Error: wrong device_id (403)",
+      "metaSortKey": 7,
+      "method": "GET",
+      "url": "{{ _.base_url }}/api/station/serials/next",
+      "parameters": [
+        { "name": "device_id", "value": "WRONG-DEVICE" },
+        { "name": "count", "value": "1" }
+      ],
+      "headers": [
+        { "name": "Authorization", "value": "Bearer {{ _.key }}" },
+        { "name": "Accept", "value": "application/json" }
+      ],
+      "body": {}
+    }
+  ]
+}

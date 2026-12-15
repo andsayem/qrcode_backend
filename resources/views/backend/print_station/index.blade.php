@@ -83,10 +83,11 @@
                             <td>{{ number_format((int) ($p['bad'] ?? 0)) }}</td>
                             <td>{{ number_format((int) ($p['reserved'] ?? 0)) }}</td>
                             <td>
-                                @if ($station->allowed_ips)
+                                @if ($station->ipCheckOn())
                                     <code>{{ $station->allowed_ips }}</code>
                                 @else
-                                    <span class="text-danger">Not set (blocked)</span>
+                                    <span class="text-muted">Any IP (key only)</span>
+                                    @if ($station->allowed_ips)<br><small class="text-muted" title="Saved but not used while IP check is off">saved: {{ $station->allowed_ips }}</small>@endif
                                 @endif
                             </td>
                             <td>

@@ -32,7 +32,7 @@ class PrintStationAuth
             PrintStation::where('id', $station->id)->update(['last_seen_at' => now(), 'last_ip' => $ip]);
         }
 
-        // No allowed IP set means no access: a station is never left open by mistake.
+        // IP check on: key and Allowed IP must both match. Off: key + device_id only.
         if (!$station->ipAllowed($ip)) {
             return response()->json(['ok' => false, 'error' => 'ip_not_allowed', 'ip' => $ip], 403);
         }

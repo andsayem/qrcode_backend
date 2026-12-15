@@ -64,11 +64,17 @@
                     </div>
 
                     <div class="col-md-6">
-                        <div class="form-group row required">
+                        <div class="form-group row">
                             <label class="col-sm-4 col-form-label control-label">Allowed IP</label>
                             <div class="col-sm-8">
-                                {{ Form::text('allowed_ips', old('allowed_ips', $station->allowed_ips), ['class' => 'form-control', 'placeholder' => 'e.g. 103.10.20.30 or 192.168.1.50, 192.168.1.51']) }}
-                                <small class="text-muted">The station works only from these IPs (key and IP must both match). Several IPs: separate with a comma. A range like 192.168.1.0/24 also works.
+                                @php($ipCheck = (int) old('ip_check', $station->exists ? (int) $station->ip_check : 1))
+                                <input type="hidden" name="ip_check" value="0">
+                                <div class="form-check mb-1">
+                                    <input type="checkbox" class="form-check-input" id="ip_check" name="ip_check" value="1" {{ $ipCheck === 1 ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="ip_check">IP check (key and IP must both match)</label>
+                                </div>
+                                {{ Form::text('allowed_ips', old('allowed_ips', $station->allowed_ips), ['id' => 'allowed_ips', 'class' => 'form-control', 'placeholder' => 'e.g. 103.10.20.30 or 192.168.1.50, 192.168.1.51']) }}
+                                <small class="text-muted">Ticked: the station works only from these IPs (required). Not ticked: any IP works with the key; IPs written here are kept but not used. Several IPs: separate with a comma. A range like 192.168.1.0/24 also works.
                                 @if ($station->last_ip) Last call came from <code>{{ $station->last_ip }}</code>. @endif</small>
                                 @include('/includes/validationmessages', ['field_name' => 'allowed_ips'])
                             </div>
@@ -96,3 +102,19 @@
     </div>
 </div>
 @endsection
+@push('custom_scripts')
+<script>
+    (function () {
+        var box = document.getElementById('ip_check');
+        var ips = document.getElementById('allowed_ips');
+        if (!box || !ips) { return; }
+        function sync() {
+            ips.readOnly = !box.checked;
+            ips.required = box.checked;
+            ips.style.opacity = box.checked ? '1' : '0.5';
+        }
+        box.addEventListener('change', sync);
+        sync();
+    })();
+</script>
+@endpush

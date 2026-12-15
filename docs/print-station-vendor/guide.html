@@ -40,7 +40,7 @@ A code becomes valid for customers only after your station reports it <b>good</b
   <tr><td>Server address</td><td><code>https://qrc.ssgbd.com</code></td><td>All API paths below start from here.</td></tr>
   <tr><td>Device ID</td><td><code>LINE1-ST01</code></td><td>One per station. Send it in every call.</td></tr>
   <tr><td>API key</td><td><code>(48 characters)</code></td><td>Secret. Shown to SSG only once. Keep it in the station's settings, never in logs.</td></tr>
-  <tr><td>Allowed IP</td><td>your factory's public IP</td><td>SSG allows calls only from this IP. <b>Key and IP must both match.</b> Tell SSG the IP your station uses.</td></tr>
+  <tr><td>Allowed IP (optional)</td><td>your factory's public IP</td><td>SSG decides per station ("IP check"). If it is on, the station works only from the allowed IPs: <b>key and IP must both match</b>. If it is off, the key alone is enough. Tell SSG the IP your station uses.</td></tr>
   <tr><td>SAP code(s)</td><td><code>1890A41MB1</code></td><td>The product(s) this station prints. Needed only if the station prints more than one product.</td></tr>
 </table>
 
@@ -132,7 +132,7 @@ The server does it only once and answers <code>{"ok": true, "duplicate": true}</
 <table>
   <tr><th>HTTP</th><th>error</th><th>What to do</th></tr>
   <tr><td>401</td><td><code>missing_key</code>, <code>invalid_key</code></td><td>Check the API key in the station settings.</td></tr>
-  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>The call came from an IP SSG has not allowed. The answer shows the IP the server saw: send it to SSG.</td></tr>
+  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>The station is locked to certain IPs and the call came from another one. The answer shows the IP the server saw: send it to SSG.</td></tr>
   <tr><td>403</td><td><code>device_mismatch</code></td><td><code>device_id</code> does not belong to this key.</td></tr>
   <tr><td>422</td><td><code>device_id_required</code>, <code>validation</code></td><td>A field is missing or wrong. <code>messages</code> says which.</td></tr>
   <tr><td>422</td><td><code>sap_code_required</code></td><td>The station has several products: send <code>sap_code</code>. The answer lists <code>allowed_sap_codes</code>.</td></tr>
@@ -163,7 +163,7 @@ curl -X POST -H "Authorization: Bearer KEY" -H "Accept: application/json" -H "Co
 <h2>9. Checklist before going live</h2>
 <ul>
   <li>Station settings hold: server address, device ID, API key, and the SAP code(s) if more than one product.</li>
-  <li>Your public IP is sent to SSG and added as Allowed IP.</li>
+  <li>If SSG locks the station to an IP: your public IP is sent to SSG and added as Allowed IP.</li>
   <li>Every print is checked by camera and reported good or bad within 30 minutes.</li>
   <li>Bad prints are reprinted with the same serial, then reported good with <code>"reprint": true</code>.</li>
   <li>Failed reports are retried with the same <code>id</code>.</li>

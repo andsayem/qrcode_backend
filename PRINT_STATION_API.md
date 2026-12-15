@@ -26,7 +26,10 @@ Sticker requests are never given to a station, so a code can't be printed twice.
 4. Admin → **Print Station** → Create: give a name, a device_id, the **Allowed IP**, and one or more products
    (only products with Usual print type = Body print are listed; with more than one, each needs its own SAP code).
    The key is shown once; put it into the station software.
-   **Key and IP must both match**, or the API refuses (`ip_not_allowed`). With no Allowed IP the station is blocked.
+   **"IP check" box** (per station, ticked by default for a new station):
+   ticked: Allowed IP is required and **key and IP must both match**, or the API refuses (`ip_not_allowed`).
+   not ticked: any IP works with the key (+ device_id); IPs written in the box are kept but not used; the list shows "Any IP (key only)".
+   Column `print_stations.ip_check` (migration `2026_12_15_100000_add_ip_check_to_print_stations.php`, or `docs/print_station_ip_check_live.sql`).
    Several IPs: comma separated; a range like `192.168.1.0/24` also works.
    If the station reaches a live server over the internet, the server sees the factory's public IP: allow that one.
    The Print Station list shows the last IP that called with the key, to help set it.

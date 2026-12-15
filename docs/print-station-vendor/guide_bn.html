@@ -40,7 +40,7 @@
   <tr><td>সার্ভার ঠিকানা</td><td><code>https://qrc.ssgbd.com</code></td><td>নিচের সব API path এর সাথে এটা যোগ হবে।</td></tr>
   <tr><td>Device ID</td><td><code>LINE1-ST01</code></td><td>প্রতি স্টেশনে একটা। প্রতিটা call এ পাঠাতে হবে।</td></tr>
   <tr><td>API key</td><td><code>(48 অক্ষর)</code></td><td>গোপন। SSG শুধু একবার দেখতে পায়। স্টেশনের settings এ রাখুন, কখনো log এ লিখবেন না।</td></tr>
-  <tr><td>Allowed IP</td><td>আপনার ফ্যাক্টরির public IP</td><td>SSG শুধু এই IP থেকে আসা call নেয়। <b>Key আর IP দুটোই মিলতে হবে।</b> আপনার স্টেশন কোন IP ব্যবহার করে তা SSG কে জানান।</td></tr>
+  <tr><td>Allowed IP (ঐচ্ছিক)</td><td>আপনার ফ্যাক্টরির public IP</td><td>প্রতিটা স্টেশনের জন্য SSG ঠিক করে ("IP check")। চালু থাকলে স্টেশন শুধু অনুমোদিত IP থেকে কাজ করবে: <b>key আর IP দুটোই মিলতে হবে।</b> বন্ধ থাকলে শুধু key দিয়েই চলবে। আপনার স্টেশন কোন IP ব্যবহার করে তা SSG কে জানান।</td></tr>
   <tr><td>SAP code</td><td><code>1890A41MB1</code></td><td>এই স্টেশন যে প্রোডাক্ট প্রিন্ট করবে। স্টেশনে একাধিক প্রোডাক্ট থাকলেই শুধু লাগবে।</td></tr>
 </table>
 
@@ -140,7 +140,7 @@ Content-Type: application/json      (POST এর জন্য)</pre>
 <table>
   <tr><th>HTTP</th><th>error</th><th>কী করবেন</th></tr>
   <tr><td>401</td><td><code>missing_key</code>, <code>invalid_key</code></td><td>স্টেশনের settings এ API key ঠিক আছে কিনা দেখুন।</td></tr>
-  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>এমন IP থেকে call এসেছে যা SSG অনুমতি দেয়নি। উত্তরে সার্ভার যে IP দেখেছে সেটা থাকে: সেটা SSG কে পাঠান।</td></tr>
+  <tr><td>403</td><td><code>ip_not_allowed</code></td><td>স্টেশনটা নির্দিষ্ট IP তে বাঁধা, আর call এসেছে অন্য IP থেকে। উত্তরে সার্ভার যে IP দেখেছে সেটা থাকে: সেটা SSG কে পাঠান।</td></tr>
   <tr><td>403</td><td><code>device_mismatch</code></td><td><code>device_id</code> এই key এর না।</td></tr>
   <tr><td>422</td><td><code>device_id_required</code>, <code>validation</code></td><td>কোনো ফিল্ড নেই বা ভুল। <code>messages</code> এ লেখা থাকে কোনটা।</td></tr>
   <tr><td>422</td><td><code>sap_code_required</code></td><td>স্টেশনে একাধিক প্রোডাক্ট আছে: <code>sap_code</code> পাঠান। উত্তরে <code>allowed_sap_codes</code> এর তালিকা থাকে।</td></tr>
@@ -171,7 +171,7 @@ curl -X POST -H "Authorization: Bearer KEY" -H "Accept: application/json" -H "Co
 <h2>৯. Live এ যাওয়ার আগে চেকলিস্ট</h2>
 <ul>
   <li>স্টেশনের settings এ আছে: সার্ভার ঠিকানা, device ID, API key, আর একাধিক প্রোডাক্ট হলে SAP code।</li>
-  <li>আপনার public IP SSG কে পাঠানো হয়েছে এবং Allowed IP তে যোগ হয়েছে।</li>
+  <li>SSG স্টেশনকে IP তে বাঁধলে: আপনার public IP SSG কে পাঠানো হয়েছে এবং Allowed IP তে যোগ হয়েছে।</li>
   <li>প্রতিটা প্রিন্ট ক্যামেরা দিয়ে চেক হয় এবং 30 মিনিটের মধ্যে good বা bad জানানো হয়।</li>
   <li>Bad প্রিন্ট একই serial দিয়ে আবার প্রিন্ট হয়, তারপর <code>"reprint": true</code> দিয়ে good জানানো হয়।</li>
   <li>ব্যর্থ report একই <code>id</code> দিয়ে আবার পাঠানো হয়।</li>

@@ -69,8 +69,9 @@ class PrintStationController extends Controller
             'device_id' => 'required|string|max:64|unique:print_stations,device_id',
             'product_ids' => ['nullable', 'array', $this->productsRule()],
             'product_ids.*' => 'integer|exists:products,id',
-            'allowed_ips' => ['required', 'string', 'max:500', $this->ipRule()],
-        ]);
+            'ip_check' => 'nullable|in:0,1',
+            'allowed_ips' => ['nullable', 'required_if:ip_check,1', 'string', 'max:500', $this->ipRule()],
+        ], $this->ipMessages());
 
         $plainKey = Str::random(48);
 
@@ -78,7 +79,8 @@ class PrintStationController extends Controller
             'name' => $request->name,
             'device_id' => $request->device_id,
             'api_key_hash' => PrintStation::hashKey($plainKey),
-            'allowed_ips' => implode(', ', PrintStation::parseIps($request->allowed_ips)),
+            'ip_check' => (int) $request->input('ip_check', 0),
+            'allowed_ips' => implode(', ', PrintStation::parseIps($request->allowed_ips)) ?: null,
             'is_active' => 1,
             'created_by' => Auth::id(),
         ]);
@@ -110,14 +112,16 @@ class PrintStationController extends Controller
             'device_id' => 'required|string|max:64|unique:print_stations,device_id,' . $station->id,
             'product_ids' => ['nullable', 'array', $this->productsRule()],
             'product_ids.*' => 'integer|exists:products,id',
-            'allowed_ips' => ['required', 'string', 'max:500', $this->ipRule()],
+            'ip_check' => 'nullable|in:0,1',
+            'allowed_ips' => ['nullable', 'required_if:ip_check,1', 'string', 'max:500', $this->ipRule()],
             'is_active' => 'nullable|in:0,1',
-        ]);
+        ], $this->ipMessages());
 
         $station->update([
             'name' => $request->name,
             'device_id' => $request->device_id,
-            'allowed_ips' => implode(', ', PrintStation::parseIps($request->allowed_ips)),
+            'ip_check' => (int) $request->input('ip_check', 0),
+            'allowed_ips' => implode(', ', PrintStation::parseIps($request->allowed_ips)) ?: null,
             'is_active' => (int) $request->input('is_active', 0),
             'updated_by' => Auth::id(),
         ]);
@@ -182,13 +186,15 @@ class PrintStationController extends Controller
     }
 
     /** Every entry must be an IP (v4/v6) or a CIDR range like 192.168.1.0/24. */
+    private function ipMessages(): array
+    {
+        return ['allowed_ips.required_if' => 'IP check is on: give at least one IP, or untick IP check.'];
+    }
+
     private function ipRule()
     {
         return function ($attribute, $value, $fail) {
             $ips = PrintStation::parseIps($value);
-            if (empty($ips)) {
-                return $fail('Give at least one IP.');
-            }
             foreach ($ips as $ip) {
                 [$addr, $bits] = array_pad(explode('/', $ip, 2), 2, null);
                 $max = filter_var($addr, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) ? 128 : 32;
